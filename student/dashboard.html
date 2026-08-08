@@ -1,0 +1,473 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | NS COMPILER</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: rgba(17, 29, 74, 0.75);
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --cyan-accent: #00f0ff;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-white) !important;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism Sidebar */
+    .sidebar {
+      background: rgba(10, 17, 40, 0.9) !important;
+      backdrop-filter: blur(15px);
+      border-right: 1px solid var(--border-gold) !important;
+      box-shadow: 5px 0 30px rgba(0, 0, 0, 0.5);
+      animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 10;
+      width: 270px;
+    }
+
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar .brand img {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      object-fit: cover;
+    }
+
+    .sidebar .brand h2 {
+      color: var(--gold-primary);
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar ul { list-style: none; padding: 15px 10px; margin: 0; max-height: calc(100vh - 90px); overflow-y: auto; }
+    .sidebar ul::-webkit-scrollbar { width: 4px; }
+    .sidebar ul::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 4px; }
+    
+    .sidebar ul li { margin-bottom: 6px; }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid transparent;
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+      transform: translateX(4px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      padding: 40px;
+      animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 35px;
+      flex-wrap: wrap;
+      gap: 20px;
+      background: rgba(10, 17, 40, 0.8);
+      padding: 25px 30px;
+      border-radius: 14px;
+      border: 1px solid var(--border-gold);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .topbar h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      margin-bottom: 6px;
+      text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .topbar p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    /* Category Section Headers */
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--cyan-accent);
+      margin: 35px 0 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    /* Interactive Course & Tool Cards */
+    .dashboard-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 14px;
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+      transition: left 0.7s ease;
+      pointer-events: none;
+    }
+
+    .dashboard-card:hover::before { left: 100%; }
+
+    .dashboard-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--border-gold) !important;
+      box-shadow: 0 18px 45px rgba(212, 175, 55, 0.3);
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+
+    .dashboard-card:hover h3 { color: var(--gold-primary); }
+
+    .dashboard-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .card-footer-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .badge-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan-accent);
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      font-weight: 600;
+    }
+
+    .btn-card-access {
+      background: linear-gradient(135deg, var(--gold-primary), #B8860B);
+      color: #000;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-card-access:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+      filter: brightness(1.1);
+    }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="layout">
+  <!-- Student Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS COMPILER Student</h2>
+    </div>
+    <ul>
+      <li><a class="active" href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+      <li><a href="courses.html"><i class="fa-solid fa-book-open"></i> My Courses</a></li>
+      <li><a href="roadmaps.html"><i class="fa-solid fa-map"></i> Roadmaps</a></li>
+      <li><a href="practice.html"><i class="fa-solid fa-code"></i> Practice</a></li>
+      <li><a href="compiler.html"><i class="fa-solid fa-terminal"></i> NS COMPILER</a></li>
+      <li><a href="ns-ai.html"><i class="fa-solid fa-robot"></i> NS AI</a></li>
+      <li><a href="assessments.html"><i class="fa-solid fa-clipboard-list"></i> Assessments</a></li>
+      <li><a href="python-notes.html"><i class="fa-solid fa-file-lines"></i> Python Notes</a></li>
+      <li><a href="java-notes.html"><i class="fa-solid fa-mug-hot"></i> Java Notes</a></li>
+      <li><a href="mernstack-notes.html"><i class="fa-solid fa-layer-group"></i> MERN Notes</a></li>
+      <li><a href="frontend.html"><i class="fa-solid fa-laptop-code"></i> Frontend Suite</a></li>
+      <li><a href="cloud-tech-notes.html"><i class="fa-solid fa-cloud"></i> Cloud Tech</a></li>
+      <li><a href="profile.html"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Student Dashboard Workspace -->
+  <main class="content">
+    <header class="topbar">
+      <div>
+        <h2 id="welcome">Welcome Student</h2>
+        <p>Access your complete engineering, tech, hardware, and creative design curriculum pathways below.</p>
+      </div>
+      <a class="btn btn-primary" href="compiler.html"><i class="fa-solid fa-terminal"></i> Launch NS Compiler</a>
+    </header>
+
+    <!-- Core Software & AI Section -->
+    <div class="section-title"><i class="fa-solid fa-code"></i> Core Programming & Software Development</div>
+    <section class="dashboard-grid">
+      <div class="dashboard-card">
+        <h3>Python Programming <i class="fa-solid fa-brands fa-python" style="color: var(--gold-primary);"></i></h3>
+        <p>Master syntax, data structures, algorithms, and complete reference documentation.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Core Tech</span>
+          <a class="btn-card-access" href="https://nscompiler-max.github.io/py-ui/"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Java Engineering <i class="fa-solid fa-mug-hot" style="color: var(--cyan-accent);"></i></h3>
+        <p>Object-oriented programming, enterprise collections, multithreading, and backend patterns.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Backend</span>
+          <a class="btn-card-access" href="java-notes.html"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>MERN Stack Architecture <i class="fa-solid fa-layer-group" style="color: var(--gold-primary);"></i></h3>
+        <p>MongoDB, Express.js, React, and Node.js full-stack workflow integration.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Full-Stack</span>
+          <a class="btn-card-access" href="https://nscompiler-max.github.io/mern/"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Advanced Frontend Suite <i class="fa-solid fa-laptop-code" style="color: var(--cyan-accent);"></i></h3>
+        <p>Modern HTML5, responsive CSS frameworks, interactive JavaScript UI components.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">UI / UX</span>
+          <a class="btn-card-access" href="https://nscompiler-max.github.io/frontend/"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Cloud & DevOps Tech <i class="fa-solid fa-cloud" style="color: var(--gold-primary);"></i></h3>
+        <p>AWS deployments, containerization with Docker, Kubernetes orchestration, and CI/CD pipelines.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">DevOps</span>
+          <a class="btn-card-access" href="cloud-tech-notes.html"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering & Hardware Specializations -->
+    <div class="section-title"><i class="fa-solid fa-microchip"></i> Hardware, Embedded & Core Engineering</div>
+    <section class="dashboard-grid">
+      <div class="dashboard-card">
+        <h3>IoT & Microcontrollers <i class="fa-solid fa-wifi" style="color: var(--cyan-accent);"></i></h3>
+        <p>ESP32/Arduino programming, sensor interfacing, MQTT communication protocols, and cloud sync.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Embedded</span>
+          <a class="btn-card-access" href="verilog-notes.html"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>ECE Hardware & VLSI <i class="fa-solid fa-bolt" style="color: var(--gold-primary);"></i></h3>
+        <p>Digital signal processing, Verilog HDL synthesis, microchip logic design, and oscilloscope labs.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Electronics</span>
+          <a class="btn-card-access" href="verilog-notes.html"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>EEE Electrical Power Systems <i class="fa-solid fa-plug-circle-bolt" style="color: var(--cyan-accent);"></i></h3>
+        <p>Smart grid tech, electrical motor drives, MATLAB/Simulink modeling, and power electronics.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Electrical</span>
+          <a class="btn-card-access" href="https://nscompiler-max.github.io/eee/"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Civil & Architectural Design -->
+    <div class="section-title"><i class="fa-solid fa-building-columns"></i> Civil CAD & Architectural Design</div>
+    <section class="dashboard-grid">
+      <div class="dashboard-card">
+        <h3>Civil AutoCAD Drafting <i class="fa-solid fa-compass-drafting" style="color: var(--gold-primary);"></i></h3>
+        <p>2D structural blueprints, 3D building modeling, stress simulation, and site planning layouts.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Civil Eng</span>
+          <a class="btn-card-access" href="civil-notes.html"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Architectural 3D Design <i class="fa-solid fa-house-chimney" style="color: var(--cyan-accent);"></i></h3>
+        <p>Interior spatial planning, Revit modeling, lighting renders, and sustainable urban design concepts.</p>
+        <div class="card-footer-action">
+          <span class="badge-tag">Architecture</span>
+          <a class="btn-card-access" href="courses.html"><i class="fa-solid fa-arrow-right"></i> Access Hub</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  // Canvas particle background integration (Gold/Navy Theme)
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.6;
+      this.speedY = (Math.random() - 0.5) * 0.6;
+      this.opacity = Math.random() * 0.4 + 0.2;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+    }
+    draw() {
+      ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 35; i++) particles.push(new Particle());
+
+  function animateCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateCanvas);
+  }
+  animateCanvas();
+</script>
+
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

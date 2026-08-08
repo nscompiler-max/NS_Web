@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile | NS COMPILER</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS COMPILER Student</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+      <li><a href="courses.html"><i class="fa-solid fa-book-open"></i> My Courses</a></li>
+      <li><a href="roadmaps.html"><i class="fa-solid fa-map"></i> Roadmaps</a></li>
+      <li><a href="practice.html"><i class="fa-solid fa-code"></i> Practice</a></li>
+      <li><a href="compiler.html"><i class="fa-solid fa-terminal"></i> NS COMPILER</a></li>
+      <li><a href="python-slides.html"><i class="fa-solid fa-chalkboard"></i> Python Slides</a></li>
+      <li><a class="active" href="#"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+  </aside>
+  <main class="content">
+    <header class="topbar">
+      <div>
+        <h2 id="profileHeading">Student Profile</h2>
+        <p>Keep your learning profile updated and aligned with your progress.</p>
+      </div>
+      <span class="badge badge-blue"><i class="fa-solid fa-graduation-cap"></i> STUDENT</span>
+    </header>
+    <section class="profile-grid">
+      <div class="profile-card">
+        <h3>Account Snapshot</h3>
+        <div class="info-list" id="profileInfo"></div>
+      </div>
+      <div class="profile-card">
+        <h3>Learning Focus</h3>
+        <div class="list-stack">
+          <div class="info-item"><label>Current Track</label><p>Python, Java, and Frontend development.</p></div>
+          <div class="info-item"><label>Practice Goal</label><p>Improve coding fluency through daily challenges.</p></div>
+          <div class="info-item"><label>Next Milestone</label><p>Complete the Python slide deck and assessments.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof requireAuth === 'function') {
+      const currentUser = requireAuth(['STUDENT']);
+      if (!currentUser) return;
+    }
+    const storedUser = JSON.parse(localStorage.getItem('ns_current_user') || '{}');
+    const profileInfo = document.getElementById('profileInfo');
+    document.getElementById('profileHeading').textContent = `${storedUser.name || 'Student'} Profile`;
+    profileInfo.innerHTML = `
+      <div class="info-item"><label>Name</label><p>${storedUser.name || 'Student 1'}</p></div>
+      <div class="info-item"><label>User ID</label><p>${storedUser.userId || 'STD-1001'}</p></div>
+      <div class="info-item"><label>Mobile Number</label><p>${storedUser.mobile || '+91 90000 10001'}</p></div>
+      <div class="info-item"><label>Role</label><p>${storedUser.role || 'STUDENT'}</p></div>
+      <div class="info-item"><label>Status</label><p>${storedUser.status || 'ACTIVE'}</p></div>
+    `;
+  });
+</script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+
+

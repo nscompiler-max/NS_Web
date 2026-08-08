@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NS COMPILER</title>
+<link rel="icon" href="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p1Cm3Q2xR8dL4Zlh7+ZkVNLi5VXSRnf8vLl64sIBPqHV0v9qfsps/JM1sZ8kM5aDEpdtzR4zm4v0j5I6qPq0BA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{background:#070B19;color:#fff;scroll-behavior:smooth}
+nav{position:sticky;top:0;background:#0A1128;padding:15px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #D4AF37;z-index:9}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{width:50px;height:50px;border-radius:50%}
+.logo h2{color:#D4AF37}
+nav ul{display:flex;gap:25px;list-style:none}
+nav a{text-decoration:none;color:#fff}
+.btn{background:#D4AF37;color:#000;padding:12px 22px;border-radius:30px;text-decoration:none;font-weight:bold;display:inline-block}
+.btn.secondary-btn{background:#111D4A;color:#F3E5AB;border:1px solid rgba(212,175,55,.35)}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:70px 6%;min-height:85vh}
+.hero h1{font-size:52px;color:#F3E5AB}
+.hero p{margin:20px 0;color:#c9d2e0;line-height:1.7}
+.hero img{width:90%;max-width:520px;justify-self:center;border-radius:20px;box-shadow:0 0 30px rgba(212,175,55,.4)}
+.buttons{display:flex;gap:15px;flex-wrap:wrap}
+section{padding:70px 6%}
+h2.title{text-align:center;color:#D4AF37;font-size:38px;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px}
+.card{background:#111D4A;padding:25px;border-radius:18px;border:1px solid rgba(212,175,55,.3);transition:.3s}
+.card:hover{transform:translateY(-8px);box-shadow:0 0 25px rgba(212,175,55,.25)}
+.card h3{color:#F3E5AB;margin-bottom:10px}
+.action-card{display:flex;flex-direction:column;gap:12px;min-height:220px}
+.action-card p{color:#c9d2e0;line-height:1.7}
+.request-form{max-width:760px;margin:0 auto;background:#111D4A;padding:28px;border-radius:18px;border:1px solid rgba(212,175,55,.3)}
+.request-form .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.request-form label{display:flex;flex-direction:column;gap:6px;color:#F3E5AB;font-weight:bold}
+.request-form input,.request-form textarea{width:100%;padding:11px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:#070B19;color:#fff;font:inherit}
+.request-form textarea{min-height:120px;resize:vertical}.request-form .full{grid-column:1/-1}
+.request-message{min-height:22px;margin-top:12px;color:#F3E5AB}
+.request-section{padding-top:35px}
+.request-section[hidden]{display:none!important}
+.request-success{max-width:760px;margin:0 auto;padding:34px;text-align:center;background:linear-gradient(145deg,#111D4A,#18285A);border:1px solid #D4AF37;border-radius:18px;box-shadow:0 15px 40px rgba(0,0,0,.3)}
+.request-success .success-icon{width:58px;height:58px;margin:0 auto 15px;display:grid;place-items:center;border-radius:50%;background:#D4AF37;color:#070B19;font-size:1.7rem}
+.request-success h3{color:#F3E5AB;font-size:1.5rem;margin-bottom:8px}.request-success p{color:#c9d2e0;line-height:1.7}.request-reference{display:inline-block;margin:15px 0;padding:9px 14px;border:1px solid rgba(212,175,55,.45);border-radius:999px;color:#F3E5AB;font-weight:bold}
+.org-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.ns-chatbot-home-toggle{
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  width:88px;
+  height:88px;
+  border-radius:26px;
+  background:linear-gradient(145deg,#F59E0B,#FAB005);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#111827;
+  box-shadow:0 32px 72px rgba(0,0,0,.35);
+  cursor:pointer;
+  z-index:1000000;
+  
+  /* Smooth visibility transition */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.ns-chatbot-home-toggle.visible{
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.ns-chatbot-home-toggle:hover{transform:translateY(-2px);background:linear-gradient(145deg,#FEF3C7,#F59E0B);box-shadow:0 38px 78px rgba(0,0,0,.32)}
+.ns-chatbot-home-toggle i{font-size:1.8rem}
+.org-card{background:#111D4A;padding:22px;border-radius:16px;border:1px solid rgba(212,175,55,.24)}
+.org-card h3{color:#F3E5AB;margin-bottom:10px}
+.org-card ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.org-card li{color:#c9d2e0;line-height:1.5}
+.org-card .pill{display:inline-block;margin-bottom:10px;padding:6px 10px;border-radius:999px;background:rgba(212,175,55,.16);color:#F3E5AB;font-size:0.8rem;font-weight:bold;text-transform:uppercase;letter-spacing:.06em}
+.table-list{display:grid;gap:12px}
+.table-list div{background:rgba(255,255,255,.04);padding:12px 14px;border-radius:12px;border:1px solid rgba(212,175,55,.16)}
+.table-list strong{color:#F3E5AB}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+.stat{background:#111D4A;padding:30px;border-radius:16px}
+.num{font-size:42px;color:#D4AF37;font-weight:bold}
+footer{background:#0A1128;padding:40px;text-align:center;border-top:1px solid #D4AF37}
+@media(max-width:900px){
+.hero{grid-template-columns:1fr;text-align:center}
+nav ul{display:none}
+.stats{grid-template-columns:repeat(2,1fr)}
+.request-form .form-grid{grid-template-columns:1fr}.request-form .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="logo">
+<img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg">
+<h2>NS COMPILER</h2>
+</div>
+<ul>
+<li><a href="#">Home</a></li>
+<li><a href="#services">Services</a></li>
+<li><a href="#training">Training</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+<a class="btn" href="login.html">Login</a>
+</nav>
+
+<section class="hero">
+<div>
+<h1>Bridging the gap between academics and technology.</h1>
+<p>Enterprise platform for internships, training, software development, AI assistance, project management and the browser-based NS Compiler IDE.</p>
+<div class="buttons">
+<a class="btn request-link" href="#service-request" data-request-type="Apply Internship">Apply Internship</a>
+<a class="btn request-link" href="#service-request" data-request-type="Enroll Training">Enroll Training</a>
+<a class="btn request-link" href="#service-request" data-request-type="Register for Project">Register for Project</a>
+<a class="btn request-link" href="#service-request" data-request-type="Book Appointment">Book Appointment</a>
+<a class="btn" href="login.html">Login</a>
+</div>
+</div>
+<img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg">
+</section>
+
+<section id="quick-actions">
+<h2 class="title">Quick Start Options</h2>
+<div class="grid">
+<div id="apply-internship" class="card action-card">
+<h3>Apply Internship</h3>
+<p>Join a guided internship program and work on live enterprise solutions with mentors.</p>
+<a class="btn secondary-btn request-link" href="#service-request" data-request-type="Apply Internship">Request Details</a>
+</div>
+<div id="enroll-training" class="card action-card">
+<h3>Enroll Training</h3>
+<p>Choose from full-stack, Python & AI, embedded systems, and industry-focused training tracks.</p>
+<a class="btn secondary-btn request-link" href="#service-request" data-request-type="Enroll Training">Ask About Training</a>
+</div>
+<div id="register-project" class="card action-card">
+<h3>Register for Project</h3>
+<p>Launch your academic or enterprise project with our team support and delivery workflow.</p>
+<a class="btn secondary-btn request-link" href="#service-request" data-request-type="Register for Project">Start Project</a>
+</div>
+<div id="book-appointment" class="card action-card">
+<h3>Book Appointment</h3>
+<p>Schedule a consultation for software development, training, or AI platform guidance.</p>
+<a class="btn secondary-btn request-link" href="#service-request" data-request-type="Book Appointment">Book Now</a>
+</div>
+</div>
+</section>
+
+<section id="service-request" class="request-section" hidden>
+<h2 class="title">Request Form</h2>
+<form class="request-form" id="serviceRequestForm">
+<div class="form-grid">
+<label>Request Type<input id="requestType" name="type" readonly required></label>
+<label>Full Name<input name="name" required></label>
+<label>Email<input name="email" type="email" required></label>
+<label>Contact Number<input name="mobile" required></label>
+<label class="full">Requirements<textarea name="details" placeholder="Tell us about your internship, training, project, or appointment needs" required></textarea></label>
+<button class="btn full" type="submit">Submit Request</button>
+</div>
+<p class="request-message" id="requestMessage" role="status"></p>
+</form>
+</section>
+
+<section id="services">
+<h2 class="title">Enterprise Services</h2>
+<div class="grid">
+<div class="card"><h3>Web Development</h3><p>Modern enterprise websites and portals.</p></div>
+<div class="card"><h3>Mobile Apps</h3><p>Android & iOS applications.</p></div>
+<div class="card"><h3>Academic Projects</h3><p>B.Tech, M.Tech & IEEE projects.</p></div>
+<div class="card"><h3>Cloud Solutions</h3><p>AWS, DevOps and enterprise deployment.</p></div>
+</div>
+</section>
+
+<section id="training">
+<h2 class="title">Training Programs</h2>
+<div class="grid">
+<div class="card"><h3>Full Stack</h3><p>HTML, CSS, JS, Java, Spring Boot.</p></div>
+<div class="card"><h3>Python & AI</h3><p>Machine Learning and Data Science.</p></div>
+<div class="card"><h3>Embedded Systems</h3><p>IoT, Arduino, ESP32 and Raspberry Pi.</p></div>
+<div class="card"><h3>Industrial Internship</h3><p>Real-time client projects.</p></div>
+</div>
+</section>
+
+<section id="features">
+<h2 class="title">Platform Features</h2>
+<div class="grid">
+<div class="card"><h3>NS AI</h3><p>24×7 intelligent learning assistant.</p></div>
+<div class="card"><h3>NS Compiler</h3><p>Online IDE supporting multiple languages.</p></div>
+<div class="card"><h3>Attendance</h3><p>Clock In / Clock Out with analytics.</p></div>
+<div class="card"><h3>Project Workspace</h3><p>Kanban, deadlines and collaboration.</p></div>
+<div class="card"><h3>Admin Panel</h3><p>Complete management dashboard.</p></div>
+<div class="card"><h3>Manager Panel</h3><p>Task allocation and AI override center.</p></div>
+</div>
+</section>
+
+<section>
+<h2 class="title">Learning Courses & Specialties</h2>
+<div class="grid">
+<div class="card"><h3>Java Full Stack Development</h3><p>Core Java, OOP, Spring Boot, REST APIs, MySQL, frontend integration, and enterprise application development.</p></div>
+<div class="card"><h3>Python, AI & Data Science</h3><p>Python programming, data analysis, machine learning, Generative AI, prompt engineering, and practical AI projects.</p></div>
+<div class="card"><h3>MERN Stack Development</h3><p>MongoDB, Express, React, Node.js, API integration, authentication, and production-ready full-stack applications.</p></div>
+<div class="card"><h3>Cloud Computing & DevOps</h3><p>AWS, Docker, deployment, CI/CD pipelines, infrastructure basics, scalability, security, and cloud operations.</p></div>
+<div class="card"><h3>Embedded Systems & IoT</h3><p>Arduino, ESP32, Raspberry Pi, sensors, microcontrollers, MQTT, automation, and connected-device projects.</p></div>
+<div class="card"><h3>Software Testing & QA</h3><p>Manual testing, Selenium automation, API testing, SQL validation, Jira, Agile workflows, regression, UAT, and E2E testing.</p></div>
+</div>
+</section>
+
+<section>
+<h2 class="title">Why Organizations Trust NS COMPILER</h2>
+<div class="grid">
+<div class="card"><h3>Industry-Focused Learning</h3><p>Programs designed to bridge academic knowledge with real-world technology and industry practices.</p></div>
+<div class="card"><h3>Quality First</h3><p>Every training program and project is delivered with a strong focus on quality, mentorship, and practical experience.</p></div>
+<div class="card"><h3>Dedicated Mentors</h3><p>Students receive continuous guidance from experienced trainers and project mentors.</p></div>
+<div class="card"><h3>Growing Together</h3><p>As a growing organization, our mission is to earn trust through transparency, innovation, and successful project delivery.</p></div>
+</div>
+</section>
+
+<section id="contact">
+<h2 class="title">Contact</h2>
+<div class="card">
+<h3>NS COMPILER</h3>
+<p>Email : info@nscompiler.com</p>
+<p>Enterprise Software | Training | Internship | AI Platform</p>
+</div>
+</section>
+
+<footer>
+<h3>NS COMPILER</h3>
+<p>© 2026 All Rights Reserved.</p>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script>
+document.querySelectorAll('.request-link').forEach(link=>link.addEventListener('click',()=>{document.getElementById('requestType').value=link.dataset.requestType;}));
+document.querySelectorAll('.request-link').forEach(link=>link.addEventListener('click',()=>{
+ const requestSection=document.getElementById('service-request');
+ requestSection.hidden=false;
+ setTimeout(()=>requestSection.scrollIntoView({behavior:'smooth',block:'start'}),0);
+}));
+document.getElementById('serviceRequestForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const form=event.currentTarget; const data=Object.fromEntries(new FormData(form).entries());
+ const savedRequest=createServiceRequest(data);
+ document.getElementById('service-request').innerHTML=`<div class="request-success"><div class="success-icon"><i class="fa-solid fa-check"></i></div><h3>Request Received</h3><p>Your <strong>${savedRequest.type}</strong> request has been securely recorded. Our team will review your details and contact you using the information provided.</p><span class="request-reference">Reference: ${savedRequest.id}</span><br><a class="btn secondary-btn" href="#quick-actions">Explore More Options</a></div>`;
+ document.getElementById('service-request').hidden=false;
+ document.getElementById('service-request').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.querySelectorAll(".num").forEach(n=>{
+ let t=+n.dataset.target,c=0,s=Math.max(1,Math.ceil(t/100));
+ let i=setInterval(()=>{
+ c+=s;
+ if(c>=t){c=t;clearInterval(i);}
+ n.textContent=c;
+ },20);
+});
+
+// Chatbot Toggle Initialization & Scroll Visibility Handling
+const chatbotToggle = document.createElement('div');
+chatbotToggle.id = 'ns-chatbot-home-toggle';
+chatbotToggle.className = 'ns-chatbot-home-toggle';
+chatbotToggle.innerHTML = '<i class="fa-solid fa-robot"></i>';
+
+chatbotToggle.addEventListener('click', () => {
+ const widgetToggle = document.querySelector('.ns-chatbot-toggle');
+ if (widgetToggle) {
+   widgetToggle.click();
+ } else {
+   alert('NS Chatbot is loading. Please wait a moment and try again.');
+ }
+});
+document.body.appendChild(chatbotToggle);
+
+// Toggle visibility based on scroll position (shows after scrolling past 300px)
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 300) {
+    chatbotToggle.classList.add('visible');
+  } else {
+    chatbotToggle.classList.remove('visible');
+  }
+});
+</script>
+  <script src="chatbot/chatbot-loader.js"></script>
+  <script>
+    const chatbotToggle = document.createElement('div');
+    chatbotToggle.id = 'ns-chatbot-home-toggle';
+    chatbotToggle.className = 'ns-chatbot-home-toggle';
+    chatbotToggle.innerHTML = '<span>NS AI</span>';
+    chatbotToggle.title = 'Open NS AI for students';
+    chatbotToggle.addEventListener('click', () => {
+      const widgetToggle = document.querySelector('.ns-chatbot-toggle');
+      if (widgetToggle) {
+        widgetToggle.click();
+      } else {
+        alert('NS AI is loading. Please wait a moment and try again.');
+      }
+    });
+    document.body.appendChild(chatbotToggle);
+  </script>
+</body>
+</html>

@@ -1,0 +1,670 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Dashboard | NS COMPILER</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* ==========================================================================
+       NS COMPILER - Elite Theme & Real-World Module Upload & Task Hub Engine
+       ========================================================================== */
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: #101B40;
+      --card-hover-bg: #162456;
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.4);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --success-green: #22C55E;
+      --shadow-elite: 0 8px 30px rgba(0, 0, 0, 0.4);
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-white);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* --- Sidebar Navigation --- */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar .brand {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar .brand img {
+      height: 35px;
+      border-radius: 4px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .sidebar .brand h2 {
+      font-size: 1.1rem;
+      color: var(--gold-primary);
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 15px 0;
+    }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 25px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      color: var(--text-white);
+      background: rgba(212, 175, 55, 0.1);
+      border-left: 4px solid var(--gold-primary);
+    }
+
+    .content {
+      margin-left: 260px;
+      flex: 1;
+      padding: 30px;
+      max-width: calc(100% - 260px);
+    }
+
+    /* --- Topbar Alignment --- */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar h2 {
+      font-size: 1.6rem;
+      color: var(--text-white);
+    }
+
+    .topbar p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+
+    /* --- Buttons with Elite Hover Effects --- */
+    .btn-gold, .btn.btn-primary {
+      background: linear-gradient(135deg, #D4AF37 0%, #aa8c2c 100%) !important;
+      color: #050814 !important;
+      border: none !important;
+      padding: 10px 20px !important;
+      font-weight: 700 !important;
+      border-radius: 6px !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      transition: var(--transition-smooth) !important;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2) !important;
+      font-size: 0.9rem !important;
+      text-decoration: none !important;
+    }
+
+    .btn-gold:hover, .btn.btn-primary:hover {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4) !important;
+    }
+
+    .btn.btn-outline {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid var(--border-gold) !important;
+      color: var(--gold-light) !important;
+      padding: 10px 20px !important;
+      font-weight: 600 !important;
+      border-radius: 6px !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      transition: var(--transition-smooth) !important;
+      font-size: 0.9rem !important;
+    }
+
+    .btn.btn-outline:hover {
+      background: rgba(212, 175, 55, 0.15) !important;
+      color: var(--text-white) !important;
+    }
+
+    /* --- Dashboard Grid & Cards --- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .dashboard-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 25px;
+      transition: var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-elite);
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--gold-primary);
+      opacity: 0.4;
+      transition: var(--transition-smooth);
+    }
+
+    .dashboard-card:hover {
+      background: var(--card-hover-bg);
+      border-color: var(--border-gold);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-elite);
+    }
+
+    .dashboard-card:hover::before {
+      opacity: 1;
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    /* --- Form Elements --- */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid label {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    .form-grid select,
+    .form-grid input,
+    .form-grid textarea {
+      width: 100%;
+      padding: 12px 15px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-white);
+      font-size: 0.92rem;
+      transition: var(--transition-smooth);
+      box-sizing: border-box;
+    }
+
+    .form-grid select:focus,
+    .form-grid input:focus,
+    .form-grid textarea:focus {
+      border-color: var(--gold-primary);
+      outline: none;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
+    }
+
+    .form-grid textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-custom-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--bg-deep);
+      border: 1px dashed var(--border-gold);
+      color: var(--gold-light);
+      padding: 12px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+
+    .file-custom-btn:hover {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: var(--gold-primary);
+    }
+
+    .inline-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* --- Responsive Breakpoints --- */
+    @media (max-width: 900px) {
+      .sidebar {
+        width: 70px;
+      }
+      .sidebar .brand h2, .sidebar ul li a span {
+        display: none;
+      }
+      .content {
+        margin-left: 70px;
+        max-width: calc(100% - 70px);
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar {
+        display: none;
+      }
+      .content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 10px;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS Manager</h2>
+    </div>
+    <ul>
+      <li><a class="active" href="#"><i class="fa-solid fa-gauge-high"></i> <span>Dashboard</span></a></li>
+      <li><a href="team.html"><i class="fa-solid fa-users"></i> <span>Team Progress</span></a></li>
+      <li><a href="approvals.html"><i class="fa-solid fa-clipboard-check"></i> <span>Approvals</span></a></li>
+      <li><a href="settings.html"><i class="fa-solid fa-sliders"></i> <span>Settings</span></a></li>
+      <li><a href="profile.html" id="managerProfileLink"><i class="fa-solid fa-id-card"></i> <span>Profile</span></a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="content">
+    <header class="topbar">
+      <div>
+        <h2>Manager Command Hub & Live Backend Sync</h2>
+        <p>Assign unified tasks and publish live multimedia training modules (Notes, Videos, Images, Quizzes) directly to the database backend.</p>
+      </div>
+      <a class="btn btn-primary" href="profile.html" id="managerViewProfileBtn"><i class="fa-solid fa-user-tie"></i> View Profile</a>
+    </header>
+
+    <section class="dashboard-grid">
+      <div class="dashboard-card" style="grid-column: 1 / -1;">
+        <h3><i class="fa-solid fa-inbox gold-text"></i> Incoming Requests</h3>
+        <div id="requestInbox"><p>No new requests.</p></div>
+      </div>
+      <div class="dashboard-card" style="grid-column: 1 / -1;">
+        <h3><i class="fa-solid fa-list-check gold-text"></i> Assigned Task Progress</h3>
+        <div id="assignedTaskBoard"><p>No tasks assigned yet.</p></div>
+      </div>
+      <div class="dashboard-card" style="grid-column: 1 / -1;">
+        <h3><i class="fa-solid fa-comments-question gold-text"></i> Unanswered Chatbot Escalations</h3>
+        <div id="managerUnansweredChat"><p style="color: var(--text-muted);">No escalations pending.</p></div>
+      </div>
+      
+      <!-- Card 1: Unified Task Assignment Form -->
+      <div class="dashboard-card">
+        <h3><i class="fa-solid fa-paper-plane gold-text"></i> Assign Tasks (Common Title)</h3>
+        <div class="form-grid">
+          <label for="employeeSelect">Assign To UID</label>
+          <select id="employeeSelect"></select>
+          
+          <label for="commonTitle">Common Title</label>
+          <input id="commonTitle" placeholder="e.g., Enterprise Java Architecture & AI Integration Sprint">
+          
+          <label for="taskDetails">Task & Module Specifications</label>
+          <textarea id="taskDetails" placeholder="Outline content flow, study milestones, and expected project deliverables..."></textarea>
+          
+          <div class="inline-actions">
+            <button class="btn btn-primary" id="assignTaskBtn"><i class="fa-solid fa-floppy-disk"></i> Assign Task & Sync DB</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Live Multimedia Module Upload Form -->
+      <div class="dashboard-card">
+        <h3><i class="fa-solid fa-cloud-arrow-up gold-text"></i> Live Module Upload Hub</h3>
+        <div class="form-grid">
+          <label for="moduleTitle">Module Common Title</label>
+          <input id="moduleTitle" placeholder="e.g., Cloud Security & Microservices Pipeline">
+
+          <label for="moduleType">Module Format Type</label>
+          <select id="moduleType">
+            <option value="Notes">Notes (PDF / Markdown / Doc)</option>
+            <option value="Video">Video Walkthrough / Screen Recording</option>
+            <option value="Image">Diagrams / Architectural Images / Screenshots</option>
+            <option value="Quiz">Interactive Quiz & Assessment</option>
+            <option value="Problem">Coding Challenge & Sandbox</option>
+          </select>
+
+          <label>Select Asset File (Notes, Video, Image, etc.)</label>
+          <div class="file-input-wrapper">
+            <div class="file-custom-btn" id="fileLabelBtn">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Choose File to Upload...
+            </div>
+            <input type="file" id="moduleFile" accept=".pdf,.doc,.docx,.mp4,.avi,.png,.jpg,.jpeg,.zip">
+          </div>
+
+          <div class="inline-actions">
+            <button class="btn btn-primary" id="uploadModuleBtn"><i class="fa-solid fa-upload"></i> Publish Module to Cloud DB</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- Firebase SDK (Compat) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Clean rogue carriage returns if any
+    document.querySelectorAll("script").forEach(s => {
+      if (!s.src && s.innerHTML.includes("\\r\\n")) {
+        s.innerHTML = s.innerHTML.replace(/\\r\\n/g, "\n");
+      }
+    });
+
+    if (typeof requireAuth === 'function') {
+      const currentUser = requireAuth(['MANAGER', 'ADMIN']);
+      if (!currentUser) return;
+    }
+
+    let db, storage;
+    try {
+      if (typeof firebase !== 'undefined' && window.firebaseConfig) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(window.firebaseConfig);
+        }
+        db = firebase.database();
+        storage = firebase.storage ? firebase.storage() : null;
+      }
+    } catch (err) {
+      console.warn("Real-time DB connection warning:", err);
+    }
+
+    // File input label updater
+    const fileInput = document.getElementById('moduleFile');
+    const fileLabelBtn = document.getElementById('fileLabelBtn');
+    if (fileInput && fileLabelBtn) {
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          fileLabelBtn.innerHTML = `<i class="fa-solid fa-file-check"></i> ${e.target.files[0].name}`;
+        }
+      });
+    }
+
+    // 1. Assign Task Handler
+    const requestInbox = document.getElementById('requestInbox');
+    const assignedTaskBoard = document.getElementById('assignedTaskBoard');
+    const employeeSelect = document.getElementById('employeeSelect');
+    const managerUser = getCurrentUser() || {};
+
+    function renderStaffOptions() {
+      const staff = typeof getAssignableDirectory === 'function' ? getAssignableDirectory() : getStaffDirectory();
+      employeeSelect.innerHTML = [...staff, { userId: managerUser.userId, name: managerUser.name || 'Current Manager', role: 'MANAGER' }]
+        .filter((item, index, list) => item.userId && list.findIndex(candidate => candidate.userId === item.userId) === index)
+        .map(item => `<option value="${item.userId}">${item.userId} (${item.name} - ${item.role})</option>`).join('');
+    }
+
+    function renderRequestInbox() {
+      const requests = getServiceRequests();
+      requestInbox.innerHTML = requests.length ? requests.map(request => `
+        <div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12);">
+          <strong>${request.type} | ${request.name}</strong>
+          <p>${request.email} | ${request.mobile}</p><p>${request.details}</p>
+          <span class="status-pill">${request.status}</span>
+          ${request.status === 'NEW' ? `<button class="btn btn-outline review-request" data-id="${request.id}" style="margin-left:10px;">Mark Reviewed</button>` : ''}
+        </div>`).join('') : '<p>No new requests.</p>';
+    }
+
+    function renderAssignedTaskBoard() {
+      const tasks = getAssignedTasks();
+      assignedTaskBoard.innerHTML = tasks.length ? tasks.map(task => `
+        <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);">
+          <strong>${task.title}</strong><p>${task.assignedTo} | ${task.status.replace('_', ' ')}</p><small>${task.details}</small>
+        </div>`).join('') : '<p>No tasks assigned yet.</p>';
+    }
+
+    function renderManagerEscalations() {
+      const escalations = JSON.parse(localStorage.getItem('ns_chatbot_escalations') || '[]') || [];
+      const target = document.getElementById('managerUnansweredChat');
+      if (!target) return;
+      if (!escalations.length) {
+        target.innerHTML = '<p style="color: var(--text-muted);">No escalations pending.</p>';
+        return;
+      }
+      target.innerHTML = escalations.slice(0, 5).map(item => `
+        <div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12);">
+          <strong>${item.subject || 'Escalated question'}</strong>
+          <p>${item.description || item.query || 'No details provided.'}</p>
+          <small>${item.userName || item.userId || 'Guest'} â€¢ ${new Date(item.createdAt || 0).toLocaleString()}</small>
+        </div>`).join('');
+    }
+
+    requestInbox.addEventListener('click', event => {
+      const button = event.target.closest('.review-request');
+      if (!button) return;
+      updateServiceRequest(button.dataset.id, 'REVIEWED');
+      renderRequestInbox();
+    });
+
+    renderStaffOptions();
+    renderRequestInbox();
+    renderAssignedTaskBoard();
+    renderManagerEscalations();
+
+    const assignBtn = document.getElementById('assignTaskBtn');
+    assignBtn.addEventListener('click', () => {
+      const employeeId = document.getElementById('employeeSelect').value;
+      const title = document.getElementById('commonTitle').value.trim();
+      const details = document.getElementById('taskDetails').value.trim();
+      
+      if (!title || !details) {
+        alert('Please fill in the common title and task specifications before assigning.');
+        return;
+      }
+
+      assignBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing Task...';
+
+      const savedTask = createAssignedTask({ title, details, assignedTo: employeeId, assignedBy: managerUser.userId || 'MANAGER' });
+      if (db) {
+        const taskRef = db.ref(`manager_assigned_tasks/${employeeId}`);
+        taskRef.push({
+          taskId: savedTask.id,
+          commonTitle: title,
+          details: details,
+          status: "Assigned",
+          assignedAt: new Date().toISOString()
+        }).then(() => {
+          alert(`Task "${title}" successfully assigned to ${employeeId} and synced to Real-Time DB!`);
+          document.getElementById('commonTitle').value = '';
+          document.getElementById('taskDetails').value = '';
+          renderAssignedTaskBoard();
+          assignBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Assign Task & Sync DB';
+        }).catch((err) => {
+          alert("Error syncing to DB: " + err.message);
+          assignBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Assign Task & Sync DB';
+        });
+      } else {
+        setTimeout(() => {
+          alert(`Task "${title}" assigned to ${employeeId} successfully.`);
+          document.getElementById('commonTitle').value = '';
+          document.getElementById('taskDetails').value = '';
+          renderAssignedTaskBoard();
+          assignBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Assign Task & Sync DB';
+        }, 100);
+      }
+    });
+
+    // 2. Upload Live Module Handler
+    const uploadBtn = document.getElementById('uploadModuleBtn');
+    uploadBtn.addEventListener('click', () => {
+      const modTitle = document.getElementById('moduleTitle').value.trim();
+      const modType = document.getElementById('moduleType').value;
+      const file = fileInput.files[0];
+
+      if (!modTitle) {
+        alert('Please provide a common title for this module.');
+        return;
+      }
+
+      uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing Module...';
+
+      const saveModuleMetadata = (fileUrl = "local_asset_synced") => {
+        if (db) {
+          const modulesRef = db.ref('published_training_modules');
+          modulesRef.push({
+            commonTitle: modTitle,
+            moduleType: modType,
+            fileUrl: fileUrl,
+            fileName: file ? file.name : "None",
+            publishedAt: new Date().toISOString()
+          }).then(() => {
+            alert(`Live module "${modTitle}" (${modType}) published successfully to Database & Cloud!`);
+            document.getElementById('moduleTitle').value = '';
+            fileInput.value = '';
+            fileLabelBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Choose File to Upload...';
+            uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i> Publish Module to Cloud DB';
+          }).catch((err) => {
+            alert("Database write error: " + err.message);
+            uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i> Publish Module to Cloud DB';
+          });
+        } else {
+          setTimeout(() => {
+            alert(`Live module "${modTitle}" (${modType}) successfully published (Offline Mock).`);
+            document.getElementById('moduleTitle').value = '';
+            fileInput.value = '';
+            fileLabelBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Choose File to Upload...';
+            uploadBtn.innerHTML = '<i class="fa-solid fa-upload"></i> Publish Module to Cloud DB';
+          }, 1000);
+        }
+      };
+
+      if (file && storage) {
+        const storageRef = storage.ref(`training_modules/${Date.now()}_${file.name}`);
+        storageRef.put(file).then((snapshot) => {
+          snapshot.ref.getDownloadURL().then((downloadURL) => {
+            saveModuleMetadata(downloadURL);
+          });
+        }).catch((err) => {
+          console.warn("Storage upload fallback:", err);
+          saveModuleMetadata("storage_bypassed_synced");
+        });
+      } else {
+        saveModuleMetadata();
+      }
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const currentUser = JSON.parse(localStorage.getItem('ns_current_user') || localStorage.getItem('nscompiler_user') || '{}');
+    const profileMap = {
+      'NS-2604': 'profile-2604.html',
+      'NS-2607': 'profile-2607.html'
+    };
+    const target = profileMap[currentUser.userId] || 'profile.html';
+    const profileLink = document.getElementById('managerProfileLink');
+    const viewProfileBtn = document.getElementById('managerViewProfileBtn');
+
+    if (profileLink) profileLink.href = target;
+    if (viewProfileBtn) viewProfileBtn.href = target;
+  });
+</script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

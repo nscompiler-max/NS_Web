@@ -1,0 +1,203 @@
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 18px;
+  background: linear-gradient(135deg, #f8fbff 0%, #f4f7fb 45%, #eef4ff 100%);
+  color: var(--text-main);
+  position: relative;
+  overflow-x: hidden;
+}
+
+.brand-header {
+  text-align: center;
+  margin-bottom: 22px;
+  z-index: 2;
+}
+
+.logo-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(30, 136, 229, 0.15), rgba(30, 136, 229, 0.04));
+  box-shadow: 0 0 0 12px rgba(30, 136, 229, 0.06);
+  margin-bottom: 14px;
+}
+
+.logo-wrapper img {
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fff;
+}
+
+.brand-header h1 {
+  font-size: 2rem;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+
+.brand-header p {
+  color: var(--text-muted);
+}
+
+.role-switcher-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  padding: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
+  z-index: 2;
+}
+
+.switch-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.switch-pill.active[data-target="student"] { background: var(--accent-blue); color: #fff; }
+.switch-pill.active[data-target="employee"] { background: var(--accent-green); color: #fff; }
+.switch-pill.active[data-target="manager"] { background: var(--accent-purple); color: #fff; }
+.switch-pill.active[data-target="admin"] { background: var(--accent-red); color: #fff; }
+
+.card-scene {
+  width: min(100%, 480px);
+  perspective: 1200px;
+  z-index: 2;
+}
+
+.center-card {
+  display: none;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.center-card.active-card {
+  display: block;
+  animation: flipCardIn 0.55s ease forwards;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 1.45rem;
+  margin-bottom: 6px;
+}
+
+.card-subtitle {
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 700;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.input-wrapper i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.input-wrapper input {
+  width: 100%;
+  padding: 13px 14px 13px 43px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: #fcfcfd;
+}
+
+.input-wrapper input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.12);
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 8px;
+  border: none;
+  padding: 13px 16px;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-student { background: var(--accent-blue); }
+.btn-employee { background: var(--accent-green); }
+.btn-manager { background: var(--accent-purple); }
+.btn-admin { background: var(--accent-red); }
+
+.status-msg {
+  margin-top: 12px;
+  min-height: 24px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.status-msg.info { color: var(--accent-blue); }
+.status-msg.success { color: var(--accent-green); }
+.status-msg.error { color: var(--accent-red); }
+
+.bg-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.16;
+  z-index: 0;
+}
+
+.shape-1 { width: 360px; height: 360px; background: var(--accent-blue); top: -80px; left: -100px; }
+.shape-2 { width: 420px; height: 420px; background: var(--accent-purple); bottom: -120px; right: -120px; }
+
+@keyframes flipCardIn {
+  0% { opacity: 0; transform: rotateY(-45deg) scale(0.95); }
+  100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+
+@media (max-width: 600px) {
+  .role-switcher-nav { border-radius: 18px; }
+  .switch-pill { padding: 9px 12px; font-size: 0.88rem; }
+  .center-card { padding: 22px; }
+}

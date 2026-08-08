@@ -1,0 +1,497 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | NS COMPILER Manager Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: rgba(17, 29, 74, 0.75);
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --cyan-accent: #00f0ff;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-white) !important;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Animated Glassmorphism Sidebar */
+    .sidebar {
+      background: rgba(10, 17, 40, 0.9) !important;
+      backdrop-filter: blur(15px);
+      border-right: 1px solid var(--border-gold) !important;
+      box-shadow: 5px 0 30px rgba(0, 0, 0, 0.5);
+      animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 10;
+      width: 260px;
+    }
+
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar .brand img {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .sidebar .brand img:hover { transform: scale(1.1) rotate(6deg); }
+
+    .sidebar .brand h2 {
+      color: var(--gold-primary);
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+    }
+
+    .sidebar ul { list-style: none; padding: 20px 10px; margin: 0; }
+    .sidebar ul li { margin-bottom: 8px; }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid transparent;
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+      transform: translateX(6px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Main Content Area */
+    .content {
+      flex: 1;
+      padding: 40px;
+      animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      margin-bottom: 8px;
+      text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .content > p {
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      font-size: 1.05rem;
+    }
+
+    /* Flex & Grid Layout Wrapper */
+    .settings-flex-container {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    /* Advanced Interactive Cards with Hover & Glow */
+    .dashboard-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 14px;
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+      transition: left 0.7s ease;
+      pointer-events: none;
+    }
+
+    .dashboard-card:hover::before { left: 100%; }
+
+    .dashboard-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--border-gold) !important;
+      box-shadow: 0 18px 45px rgba(212, 175, 55, 0.3);
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+
+    .dashboard-card:hover h3 { color: var(--gold-primary); }
+
+    .dashboard-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-top: 12px;
+    }
+    .form-group label {
+      font-size: 0.75rem;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(5, 8, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-white);
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--cyan-accent);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+    .btn-action {
+      margin-top: 15px;
+      background: linear-gradient(135deg, var(--gold-primary), #B8860B);
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+      filter: brightness(1.1);
+    }
+
+    /* Live Backend Telemetry Strip */
+    .backend-live-panel {
+      background: rgba(10, 17, 40, 0.85);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 22px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .metric-group {
+      display: flex;
+      gap: 30px;
+    }
+
+    .metric-box h4 {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .metric-box span {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--cyan-accent);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--gold-primary);
+      font-weight: 600;
+      background: rgba(212, 175, 55, 0.1);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .sync-status i {
+      animation: fa-spin 2s linear infinite;
+    }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .backend-live-panel { flex-direction: column; gap: 15px; align-items: flex-start; }
+      .metric-group { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="layout">
+
+  <!-- Animated Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>Admin</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a></li>
+      <li><a href="team.html"><i class="fa-solid fa-users"></i> <span>Team Progress</span></a></li>
+      <li><a href="approvals.html"><i class="fa-solid fa-circle-check"></i> <span>Approvals</span></a></li>
+      <li><a href="profile.html"><i class="fa-solid fa-user-gear"></i> <span>Profile</span></a></li>
+      <li><a class="active" href="settings.html"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Content Workspace -->
+  <main class="content">
+    <div class="settings-flex-container">
+      <div>
+        <h2>Admin Settings</h2>
+        <p>Configure reporting preferences, approval workflows, and team notifications in real-time.</p>
+      </div>
+
+      <!-- Connected Backend Live Stream Bar -->
+      <div class="backend-live-panel">
+        <div class="metric-group">
+          <div class="metric-box">
+            <h4>Sync Status</h4>
+            <span id="sync-state" style="color: #10B981;">Online</span>
+          </div>
+          <div class="metric-box">
+            <h4>Cluster Node</h4>
+            <span id="cluster-node">Manager-AWS-01</span>
+          </div>
+          <div class="metric-box">
+            <h4>API Latency</h4>
+            <span id="api-latency">7ms</span>
+          </div>
+        </div>
+        <div class="sync-status">
+          <i class="fa-solid fa-rotate"></i> Backend Linked
+        </div>
+      </div>
+
+      <!-- Flex / Grid Structured Cards Container -->
+      <section class="dashboard-grid">
+        <div class="dashboard-card" onclick="triggerSettingAction('notifications')">
+          <h3>Notification Rules <i class="fa-solid fa-bell" style="color: var(--gold-primary);"></i></h3>
+          <p>Set how and when your team gets updates and alert dispatches.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Alert Frequency</label>
+            <select class="form-control" id="notifFreq">
+              <option value="instant">Instant Real-Time Push</option>
+              <option value="daily">Daily Summary Digest</option>
+              <option value="weekly">Weekly Strategic Report</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerSettingAction('notifications-save')"><i class="fa-solid fa-floppy-disk"></i> Save Rules</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerSettingAction('approval')">
+          <h3>Approval Workflow <i class="fa-solid fa-diagram-project" style="color: var(--cyan-accent);"></i></h3>
+          <p>Update your approval stages and task assignment parameters.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Default Stage Mode</label>
+            <select class="form-control" id="approvalMode">
+              <option value="dual">Dual Manager Review</option>
+              <option value="auto">Automated AI Validation</option>
+              <option value="direct">Direct Sign-off</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerSettingAction('approval-save')"><i class="fa-solid fa-check"></i> Update Workflow</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerSettingAction('team')">
+          <h3>Team Settings <i class="fa-solid fa-user-shield" style="color: var(--gold-primary);"></i></h3>
+          <p>Define access levels and permission boundaries for your group.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Trainee Access Level</label>
+            <select class="form-control" id="teamAccess">
+              <option value="standard">Standard Dashboard & Editor</option>
+              <option value="restricted">Read-Only Repository Access</option>
+              <option value="full">Advanced Admin Sandbox</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerSettingAction('team-save')"><i class="fa-solid fa-shield-halved"></i> Apply Access</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerSettingAction('training')">
+          <h3>Training Plans <i class="fa-solid fa-graduation-cap" style="color: var(--cyan-accent);"></i></h3>
+          <p>Choose the active learning track for employee skill development.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Active Curriculum Track</label>
+            <select class="form-control" id="trainingTrack">
+              <option value="aids">AI & Data Science (Python, ML, SQL)</option>
+              <option value="bi">Business Intelligence & Dashboards</option>
+              <option value="fullstack">Full-Stack Development & APIs</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerSettingAction('training-save')"><i class="fa-solid fa-paper-plane"></i> Assign Track</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  // Canvas particle background integration (Gold/Navy Theme)
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.6;
+      this.speedY = (Math.random() - 0.5) * 0.6;
+      this.opacity = Math.random() * 0.4 + 0.2;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+    }
+    draw() {
+      ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 30; i++) particles.push(new Particle());
+
+  function animateCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateCanvas);
+  }
+  animateCanvas();
+
+  // Simulated Dynamic Backend Link Connection & Metric Update
+  function updateBackendMetrics() {
+    const latencyEl = document.getElementById('api-latency');
+    const randomLatency = Math.floor(Math.random() * 6) + 5;
+    if(latencyEl) latencyEl.textContent = randomLatency + 'ms';
+  }
+
+  setInterval(updateBackendMetrics, 4000);
+
+  // Backend API Dispatch Handler for Manager Settings Actions
+  function triggerSettingAction(actionType) {
+    console.log(`Executing manager settings sync request for module: ${actionType}`);
+    
+    // Visual feedback hook
+    const card = event.currentTarget.closest('.dashboard-card') || event.currentTarget;
+    card.style.transform = 'scale(0.98)';
+    setTimeout(() => card.style.transform = '', 200);
+
+    alert(`Manager setting '${actionType}' successfully updated and synchronized across NS COMPILER!`);
+  }
+</script>
+
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

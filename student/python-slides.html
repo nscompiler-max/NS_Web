@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Slide Deck | NS COMPILER</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body { background: #f7faff; }
+    .deck-shell { max-width: 980px; margin: 24px auto; padding: 24px; }
+    .deck-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .progress-track { width: 100%; height: 10px; background: #e8f2ff; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), #63aef6); transition: width 0.25s ease; }
+    .slide-card { min-height: 520px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .slide-card h3 { font-size: 1.35rem; color: var(--accent-blue); }
+    .slide-card p, .slide-card li { color: var(--text-muted); }
+    .slide-card ul { padding-left: 18px; }
+    .code-block { background: #0f172a; color: #e2f0ff; padding: 16px; border-radius: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; }
+    .slide-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .slide-counter { color: var(--text-muted); font-weight: 700; }
+    .slide-nav button:disabled { opacity: 0.45; cursor: not-allowed; }
+    @media (max-width: 700px) { .slide-card { min-height: auto; } }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <div class="deck-header">
+      <div>
+        <h2>Python Essentials Slide Deck</h2>
+        <p>Interactive curriculum for learners progressing from basics to practical programming.</p>
+      </div>
+      <a class="btn btn-outline" href="dashboard.html"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    </div>
+    <div class="card slide-card">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="slideContent"></div>
+      <div class="slide-nav">
+        <button class="btn btn-outline" id="prevBtn"><i class="fa-solid fa-chevron-left"></i> Previous</button>
+        <div class="slide-counter" id="slideCounter">Slide 1 of 12</div>
+        <button class="btn btn-primary" id="nextBtn">Next <i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = [
+      { title: '1. Why Python?', content: 'Python is readable, beginner-friendly, and widely used in web development, automation, AI, and data science.', bullets: ['Easy to read and write', 'Great for rapid prototyping', 'Large ecosystem of libraries'] },
+      { title: '2. Variables and Types', content: 'Variables store data, and Python automatically infers the type based on assigned values.', code: 'name = "Asha"\nage = 21\nprint(type(name), type(age))' },
+      { title: '3. Lists and Dictionaries', content: 'Collections help structure and access data efficiently.', code: 'courses = ["Python", "Java", "Frontend"]\nstudent = {"name": "Ravi", "score": 92}' },
+      { title: '4. Conditionals', content: 'Conditionals let applications make decisions.', code: 'if age >= 18:\n    print("Adult")\nelse:\n    print("Minor")' },
+      { title: '5. Loops', content: 'Loops make repetitive work simple and readable.', code: 'for item in courses:\n    print(item)' },
+      { title: '6. Functions', content: 'Functions package logic into reusable units.', code: 'def greet(name):\n    return f"Hello, {name}"\n\nprint(greet("Nihar"))' },
+      { title: '7. Classes and Objects', content: 'Object-oriented programming helps model real-world entities.', code: 'class Student:\n    def __init__(self, name):\n        self.name = name' },
+      { title: '8. File Handling', content: 'Read and write files to persist information.', code: 'with open("notes.txt", "w") as file:\n    file.write("Python is fun")' },
+      { title: '9. Error Handling', content: 'Use try/except blocks to handle issues gracefully.', code: 'try:\n    int("abc")\nexcept ValueError:\n    print("Conversion failed")' },
+      { title: '10. Modules and Packages', content: 'Modules organize functions and classes into reusable libraries.', code: 'import math\nprint(math.sqrt(16))' },
+      { title: '11. Working with APIs', content: 'Python can fetch data from web services and process it quickly.', code: 'import requests\nresponse = requests.get("https://example.com")' },
+      { title: '12. Mini Project', content: 'Combine the concepts to build a small command-line app or basic web API.', bullets: ['Define input', 'Process logic', 'Display results'] }
+    ];
+
+    let currentIndex = 0;
+    const slideContent = document.getElementById('slideContent');
+    const progressFill = document.getElementById('progressFill');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function renderSlide() {
+      const slide = slides[currentIndex];
+      const bulletsMarkup = slide.bullets ? slide.bullets.map(item => `<li>${item}</li>`).join('') : '';
+      const codeMarkup = slide.code ? `<pre class="code-block">${slide.code}</pre>` : '';
+      slideContent.innerHTML = `
+        <h3>${slide.title}</h3>
+        <p>${slide.content}</p>
+        ${bulletsMarkup ? `<ul>${bulletsMarkup}</ul>` : ''}
+        ${codeMarkup}
+      `;
+      progressFill.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+      slideCounter.textContent = `Slide ${currentIndex + 1} of ${slides.length}`;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === slides.length - 1;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderSlide();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < slides.length - 1) {
+        currentIndex += 1;
+        renderSlide();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        nextBtn.click();
+      } else if (event.key === 'ArrowLeft') {
+        prevBtn.click();
+      }
+    });
+
+    renderSlide();
+  </script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+
+

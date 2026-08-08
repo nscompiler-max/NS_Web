@@ -1,0 +1,471 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NS COMPILER - Core Java Mastery | Java Engineer Dashboard</title>
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(212, 175, 55, 0.22);
+      --card-border-hover: rgba(212, 175, 55, 0.85);
+      --gold-glow: rgba(212, 175, 55, 0.18);
+      --gold: #f3c649;
+      --gold-light: #fef08a;
+      --cyan: #38bdf8;
+      --green: #4ade80;
+      --purple: #c084fc;
+      --code-bg: #030712;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+
+    .notes-header {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 30px;
+    }
+
+    .notes-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .notes-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1.1;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(243, 198, 73, 0.3);
+    }
+
+    .notes-title span {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 14px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      outline: none;
+      font-size: 0.98rem;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px var(--gold-glow);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 26px;
+    }
+
+    .notes-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .notes-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .notes-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: var(--card-border-hover);
+      box-shadow: 0 20px 40px -15px var(--gold-glow), 0 0 25px rgba(212, 175, 55, 0.2);
+    }
+
+    .notes-card:hover::before {
+      opacity: 1;
+    }
+
+    .notes-card .head {
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(255, 255, 255, 0.02);
+      transition: background 0.3s ease;
+    }
+
+    .notes-card .head:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .notes-card .head-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notes-card .head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: -0.01em;
+    }
+
+    .badge-wrapper {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-java { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-core { background: rgba(243, 198, 73, 0.15); color: var(--gold); border: 1px solid rgba(243, 198, 73, 0.3); }
+    .tag-db { background: rgba(192, 132, 252, 0.15); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+
+    .toggle-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1.2rem;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+    }
+
+    .notes-card.open .toggle-icon {
+      transform: rotate(180deg);
+      background: var(--gold);
+      color: #000;
+    }
+
+    .notes-card .body {
+      display: none;
+      padding: 0 26px 26px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .notes-card.open .body {
+      display: block;
+    }
+
+    .notes-card .body h3 {
+      color: var(--gold);
+      margin: 20px 0 10px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .notes-card .body ul {
+      padding-left: 20px;
+      margin: 0 0 16px;
+    }
+
+    .notes-card .body ul li {
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .notes-card .body pre {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'Fira Code', Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+      margin: 0;
+    }
+
+    .notes-card .body code {
+      color: var(--cyan);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 850px) {
+      .notes-title { flex-direction: column; align-items: flex-start; }
+      .search-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS COMPILER Logo">
+      <h2>NS COMPILER</h2>
+    </div>
+    <ul>
+      <li><a href="../dashboard.html">Dashboard</a></li>
+      <li><a href="../courses.html">My Courses</a></li>
+      <li><a href="../roadmaps.html">Roadmaps</a></li>
+      <li><a href="../practice.html">Practice</a></li>
+      <li><a class="active" href="../java-notes.html">Java Notes</a></li>
+      <li><a href="../compiler.html">NS COMPILER</a></li>
+      <li><a href="../ns-ai.html">NS AI</a></li>
+      <li><a href="../assessments.html">Assessments</a></li>
+      <li><a href="../profile.html">Profile</a></li>
+      <li><a href="../login.html" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <div class="notes-header">
+      <div class="notes-title">
+        <div>
+          <h1>Core Java Mastery (48 Concepts)</h1>
+          <span>NS COMPILER Java Engineer track covering the essential core Java curriculum.</span>
+        </div>
+        <div class="search-box">
+          <input id="search" type="text" placeholder="Search among 48 topics..." oninput="filterCards()">
+        </div>
+      </div>
+    </div>
+
+    <div class="notes-grid" id="notesGrid">
+
+      <!-- 1 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>1. Features of Java</h2><div class="badge-wrapper"><span class="tag tag-core">Core</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Key properties that distinguish Java as an enterprise platform language.</p><h3>Types</h3><ul><li>Platform Independence</li><li>Object-Oriented</li><li>Secure & Robust</li></ul><h3>Description & Explanation</h3><p>Java relies on bytecode compilation for architecture neutrality and robust memory management via JVM garbage collection.</p><h3>Example</h3><pre><code>// WORA architecture feature
+public class Demo { public static void main(String[] args) {} }</code></pre></div></article>
+
+      <!-- 2 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>2. Evolution of HLL</h2><div class="badge-wrapper"><span class="tag tag-core">Core</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Historical progression from machine-level assembly to high-level structured programming languages.</p><h3>Types</h3><ul><li>First/Second Gen (Machine/Assembly)</li><li>Third Gen (Procedural: C)</li><li>Fourth Gen (Object-Oriented: Java)</li></ul><h3>Description & Explanation</h3><p>High-Level Languages (HLL) abstract low-level CPU registers and memory hardware instructions into human-readable syntax.</p><h3>Example</h3><pre><code>// Abstracting machine logic into high-level classes
+class EvolutionDemo {}</code></pre></div></article>
+
+      <!-- 3 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>3. Object Orientation Basics</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Designing software around real-world objects combining data fields and behaviors.</p><h3>Types</h3><ul><li>Classes & Instances</li><li>State & Behavior</li></ul><h3>Description & Explanation</h3><p>Object orientation models entities to maximize software modularity, reuse, and maintenance.</p><h3>Example</h3><pre><code>class Pen { String color = "Blue"; void write() {} }</code></pre></div></article>
+
+      <!-- 4 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>4. Main Method & Execution Architecture (JDK, JRE, JVM)</h2><div class="badge-wrapper"><span class="tag tag-core">Core</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>The core execution runtime triad and program entry point contract.</p><h3>Types</h3><ul><li>JDK (Tools)</li><li>JRE (Runtime)</li><li>JVM (Execution Engine)</li></ul><h3>Description & Explanation</h3><p>`public static void main(String[] args)` serves as the mandatory runtime entry point invoked by the JVM interpreter.</p><h3>Example</h3><pre><code>public static void main(String[] args) { System.out.println("Start"); }</code></pre></div></article>
+
+      <!-- 5 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>5. Pattern Programming</h2><div class="badge-wrapper"><span class="tag tag-core">Logic</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Algorithmic nested loop iteration used to render geometric symbols and text characters.</p><h3>Types</h3><ul><li>Star pyramids</li><li>Numeric matrices</li><li>Character triangles</li></ul><h3>Description & Explanation</h3><p>Pattern programming reinforces multi-dimensional loop control logic and grid index manipulation.</p><h3>Example</h3><pre><code>for(int i=0; i&lt;3; i++) {
+    for(int j=0; j&lt;=i; j++) System.out.print("*");
+    System.out.println();
+}</code></pre></div></article>
+
+      <!-- 6 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>6. Introduction to Data Types</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>System specifications categorizing variables according to memory footprint and value domain.</p><h3>Types</h3><ul><li>Primitive Types</li><li>Reference Types</li></ul><h3>Description & Explanation</h3><p>Java enforces strict compile-time static typing, requiring explicit data type declarations for every variable.</p><h3>Example</h3><pre><code>int count = 10;</code></pre></div></article>
+
+      <!-- 7 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>7. Data Types in Detail & Ranges</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Detailed byte allocations and numeric boundaries for primitive types.</p><h3>Types</h3><ul><li>byte, short, int, long</li><li>float, double, boolean, char</li></ul><h3>Description & Explanation</h3><p>Understanding exact capacities prevents overflow errors and optimizes memory utilization.</p><h3>Example</h3><pre><code>long maxVal = 9223372036854775807L;</code></pre></div></article>
+
+      <!-- 8 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>8. Programs on Data Types</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Practical implementation snippets dealing with data type limits and declarations.</p><h3>Types</h3><ul><li>Overflow tests</li><li>Range validators</li></ul><h3>Description & Explanation</h3><p>Demonstrates boundary handling when numeric operations cross maximum type capacities.</p><h3>Example</h3><pre><code>byte b = (byte) 130; // Results in overflow wrap-around</code></pre></div></article>
+
+      <!-- 9 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>9. Character Data Type, ASCII, Unicode</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>The 16-bit unsigned `char` type mapping characters via Unicode standard encoding.</p><h3>Types</h3><ul><li>ASCII subsets</li><li>Unicode international text</li></ul><h3>Description & Explanation</h3><p>Java natively supports Unicode, allowing multi-language characters and symbols inside string and char fields.</p><h3>Example</h3><pre><code>char symbol = '\u0041'; // Represents 'A'</code></pre></div></article>
+
+      <!-- 10 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>10. Type Casting</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Converting a variable value from one data type to another.</p><h3>Types</h3><ul><li>Widening (Implicit)</li><li>Narrowing (Explicit)</li></ul><h3>Description & Explanation</h3><p>Widening happens automatically when moving to a larger container. Narrowing requires explicit casting syntax.</p><h3>Example</h3><pre><code>double d = 100.5; int i = (int) d;</code></pre></div></article>
+
+      <!-- 11 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>11. Operators</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Special symbols used to perform operations on variables and values.</p><h3>Types</h3><ul><li>Arithmetic, Relational, Logical</li><li>Unary, Ternary, Bitwise</li></ul><h3>Description & Explanation</h3><p>Operators establish mathematical, logical flow and evaluation precedence inside statements.</p><h3>Example</h3><pre><code>boolean status = (5 &gt; 3) ? true : false;</code></pre></div></article>
+
+      <!-- 12 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>12. Variables</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="badge-wrapper"></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Named containers allocated in memory to store modifiable program values.</p><h3>Types</h3><ul><li>Local, Instance, Static variables</li></ul><h3>Description & Explanation</h3><p>Scope and lifecycle depend entirely on where variables are declared within class structures.</p><h3>Example</h3><pre><code>int instanceVar; static int classVar;</code></pre></div></article>
+
+      <!-- 13 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>13. Value Type & Reference Type Assignment</h2><div class="badge-wrapper"><span class="tag tag-core">Memory</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Distinction between copying raw stack values versus copying heap object reference pointers.</p><h3>Types</h3><ul><li>Pass-by-value primitives</li><li>Reference copying</li></ul><h3>Description & Explanation</h3><p>Assigning a primitive copies data directly, whereas assigning an object reference copies memory addresses.</p><h3>Example</h3><pre><code>int x = 10; int y = x; // Value copy</code></pre></div></article>
+
+      <!-- 14 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>14. Methods & Different Types of Methods</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Reusable subroutines grouped inside classes to execute specific processing tasks.</p><h3>Types</h3><ul><li>Instance methods</li><li>Static class methods</li><li>Parameterized / Return methods</li></ul><h3>Description & Explanation</h3><p>Methods modularize operational logic, supporting parameter inputs and return value outputs.</p><h3>Example</h3><pre><code>public static int sum(int a, int b) { return a + b; }</code></pre></div></article>
+
+      <!-- 15 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>15. Arrays, Regular Arrays & Jagged Arrays</h2><div class="badge-wrapper"><span class="tag tag-core">Data Structures</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Indexed containers storing uniform collections in contiguous memory blocks.</p><h3>Types</h3><ul><li>1D / 2D Regular matrices</li><li>Jagged (multidimensional ragged rows)</li></ul><h3>Description & Explanation</h3><p>Regular arrays have fixed rectangular bounds; jagged arrays allow individual row lengths to vary.</p><h3>Example</h3><pre><code>int[][] jagged = new int[2][]; jagged[0] = new int[3];</code></pre></div></article>
+
+      <!-- 16 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>16. Programs on Arrays</h2><div class="badge-wrapper"><span class="tag tag-core">Data Structures</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Algorithmic implementations manipulating array indices, sorting, and searching.</p><h3>Types</h3><ul><li>Linear/Binary search</li><li>Max/Min calculations</li></ul><h3>Description & Explanation</h3><p>Core exercises focusing on index traversal safety and array bounds checking.</p><h3>Example</h3><pre><code>int max = arr[0]; for(int n : arr) if(n &gt; max) max = n;</code></pre></div></article>
+
+      <!-- 17 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>17. Wrapper Classes and Arrays</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Object representations wrapping primitive data types for framework compatibility.</p><h3>Types</h3><ul><li>Integer, Double, Character, Boolean</li></ul><h3>Description & Explanation</h3><p>Wrapper classes allow primitives to be stored inside generic collections like ArrayList.</p><h3>Example</h3><pre><code>List&lt;Integer&gt; list = new ArrayList&lt;&gt;(); list.add(5);</code></pre></div></article>
+
+      <!-- 18 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>18. String Introduction, Notes, Built-in Functions & Programs</h2><div class="badge-wrapper"><span class="tag tag-core">Syntax</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Immutable text sequences managed via the String pool and built-in API functions.</p><h3>Types</h3><ul><li>String pool literals</li><li>StringBuilder mutable buffers</li></ul><h3>Description & Explanation</h3><p>Strings are immutable in Java; modifications create brand new objects unless using StringBuilder.</p><h3>Example</h3><pre><code>String s = "NS Compiler".substring(0, 2);</code></pre></div></article>
+
+      <!-- 19 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>19. Object Creation & Anatomy</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>The memory allocation process and internal structure of heap instances.</p><h3>Types</h3><ul><li>Reference handles</li><li>Heap memory blocks</li></ul><h3>Description & Explanation</h3><p>The `new` keyword allocates heap memory, initializes instance variables, and returns a reference handle.</p><h3>Example</h3><pre><code>Student s = new Student();</code></pre></div></article>
+
+      <!-- 20 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>20. Shadowing Problem, Encapsulation & Constructors</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Resolving local variable name collisions using `this` keyword and encapsulating data.</p><h3>Types</h3><ul><li>Variable shadowing (`this.x = x`)</li><li>Parameterized constructors</li></ul><h3>Description & Explanation</h3><p>Constructors initialize object state upon instantiation while encapsulation restricts direct field access.</p><h3>Example</h3><pre><code>class User { private String name; User(String name) { this.name = name; } }</code></pre></div></article>
+
+      <!-- 21 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>21. Constructor Overloading & Local Chaining</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Defining multiple constructors with distinct signatures and chaining them using `this()`.</p><h3>Types</h3><ul><li>Default/Overloaded signatures</li><li>`this()` constructor delegation</li></ul><h3>Description & Explanation</h3><p>Constructor chaining eliminates code duplication by invoking sibling constructors within the same class.</p><h3>Example</h3><pre><code>User() { this("Default"); } User(String n) { name = n; }</code></pre></div></article>
+
+      <!-- 22 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>22. Static Introduction</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Class-level member binding shared across all instances instead of individual objects.</p><h3>Types</h3><ul><li>Static variables</li><li>Static blocks</li></ul><h3>Description & Explanation</h3><p>Static elements load once during class loading phase inside the JVM method area.</p><h3>Example</h3><pre><code>static int counter = 0;</code></pre></div></article>
+
+      <!-- 23 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>23. Static Continuation</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Advanced static context rules, restrictions, and memory behavior.</p><h3>Types</h3><ul><li>Static method constraints</li></ul><h3>Description & Explanation</h3><p>Static methods cannot directly reference non-static instance variables or use the `this` keyword.</p><h3>Example</h3><pre><code>static void printClass() { /* Cannot access non-static fields */ }</code></pre></div></article>
+
+      <!-- 24 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>24. Static Continuation & Inheritance Introduction</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Transitioning from static context rules into subclass code inheritance foundations.</p><h3>Types</h3><ul><li>Base class extension (`extends`)</li></ul><h3>Description & Explanation</h3><p>Inheritance enables child classes to inherit parent fields and methods, promoting code reuse.</p><h3>Example</h3><pre><code>class Child extends Parent {}</code></pre></div></article>
+
+      <!-- 25 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>25. Types of Methods in Inheritance</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Method categorization across parent-child hierarchies including inherited and overridden variants.</p><h3>Types</h3><ul><li>Inherited methods</li><ul><li>Overridden methods</li><li>Super-scoped methods</li></ul></ul><h3>Description & Explanation</h3><p>Subclasses can execute parent methods directly or customize behavior via method overriding.</p><h3>Example</h3><pre><code>@Override void display() { super.display(); }</code></pre></div></article>
+
+      <!-- 26 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>26. Rules of Inheritance</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Language constraints governing class extension hierarchies in Java.</p><h3>Types</h3><ul><li>Single class inheritance</li><li>Multi-level hierarchies</li><li>Prohibition of multiple class inheritance</li></ul><h3>Description & Explanation</h3><p>Java supports single class inheritance to avoid ambiguity diamonds, but allows multiple interface implementation.</p><h3>Example</h3><pre><code>class C extends B {} // Valid single inheritance</code></pre></div></article>
+
+      <!-- 27 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>27. Different States of Threads</h2><div class="badge-wrapper"><span class="tag tag-core">Concurrency</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Lifecycle states managed by the thread scheduler during multi-threaded execution.</p><h3>Types</h3><ul><li>New, Runnable, Blocked</li><li>Waiting, Timed Waiting, Terminated</li></ul><h3>Description & Explanation</h3><p>Threads transition through various lifecycle stages from creation to execution completion.</p><h3>Example</h3><pre><code>Thread t = new Thread(); t.start(); // Moves to Runnable</code></pre></div></article>
+
+      <!-- 28 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>28. Polymorphism Introduction</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>The ability of an object or method to take multiple distinct forms.</p><h3>Types</h3><ul><li>Compile-time (Overloading)</li><li>Run-time (Overriding)</li></ul><h3>Description & Explanation</h3><p>Polymorphism allows dynamic method dispatch where runtime object types determine executed methods.</p><h3>Example</h3><pre><code>Animal a = new Dog(); a.sound();</code></pre></div></article>
+
+      <!-- 29 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>29. Polymorphism P1</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Practical implementation patterns for compile-time method overloading.</p><h3>Types</h3><ul><li>Signature variations</li><li>Return type rules</li></ul><h3>Description & Explanation</h3><p>Overloading matches method calls based on argument count, data types, and order.</p><h3>Example</h3><pre><code>int add(int a, int b) { return a+b; } double add(double a, double b) { return a+b; }</code></pre></div></article>
+
+      <!-- 30 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>30. Polymorphism Continued</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Advanced dynamic method dispatch and runtime type identification.</p><h3>Types</h3><ul><li>Virtual method table dispatch</li></ul><h3>Description & Explanation</h3><p>Runtime polymorphism resolves method calls dynamically based on heap object instances rather than reference variables.</p><h3>Example</h3><pre><code>Shape s = new Circle(); s.draw(); // Dynamic dispatch</code></pre></div></article>
+
+      <!-- 31 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>31. Abstraction Introduction</h2><div class="badge-wrapper"><span class="tag tag-core">OOP</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Hiding internal implementation details while exposing only necessary operational behaviors.</p><h3>Types</h3><ul><li>Abstract classes</li><li>Interfaces</li></ul><h3>Description & Explanation</h3><p>Abstract templates establish design contracts that sub-classes must fulfill.</p><h3>Example</h3><pre><code>abstract class Printer { abstract void print(); }</code></pre></div></article>
+
+      <!-- 32 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>32. Deadlock</h2><div class="badge-wrapper"><span class="tag tag-core">Concurrency</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>A multi-threading condition where two or more threads are blocked forever waiting for each other's locks.</p><h3>Types</h3><ul><li>Circular wait condition</li></ul><h3>Description & Explanation</h3><p>Deadlocks occur due to improper nested synchronization lock acquisition order.</p><h3>Example</h3><pre><code>// Thread 1 locks A waits for B; Thread 2 locks B waits for A</code></pre></div></article>
+
+      <!-- 33 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>33. Producer Consumer Problem</h2><div class="badge-wrapper"><span class="tag tag-core">Concurrency</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Classic concurrency synchronization challenge involving bounded buffer item sharing.</p><h3>Types</h3><ul><li>`wait()` and `notify()` inter-thread signaling</li></ul><h3>Description & Explanation</h3><p>Ensures producers do not write to full buffers and consumers do not read from empty buffers.</p><h3>Example</h3><pre><code>synchronized void produce() throws InterruptedException { wait(); }</code></pre></div></article>
+
+      <!-- 34 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>34. Collections Introduction</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Unified architecture providing high-performance data structures for data storage.</p><h3>Types</h3><ul><li>Collection interface hierarchy (List, Set, Queue)</li></ul><h3>Description & Explanation</h3><p>Replaces static arrays with dynamic, resizable data structures and algorithms.</p><h3>Example</h3><pre><code>Collection&lt;String&gt; c = new ArrayList&lt;&gt;();</code></pre></div></article>
+
+      <!-- 35 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>35. Collection Continued</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Iterators, bulk operations, and traversal utilities across collection types.</p><h3>Types</h3><ul><li>Iterator, ListIterator, Enhanced for-loop</li></ul><h3>Description & Explanation</h3><p>Iterators provide safe traversal mechanisms across collection elements during execution.</p><h3>Example</h3><pre><code>Iterator&lt;String&gt; it = list.iterator(); while(it.hasNext()) {}</code></pre></div></article>
+
+      <!-- 36 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>36. Collections Time Complexity</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Performance analysis of collection operations (insert, search, delete).</p><h3>Types</h3><ul><li>ArrayList ($O(1)$ index, $O(N)$ shift)</li><li>HashMap ($O(1)$ average hashing)</li></ul><h3>Description & Explanation</h3><p>Selecting appropriate collections based on algorithmic time complexity requirements.</p><h3>Example</h3><pre><code>// HashMap get is O(1) average time complexity</code></pre></div></article>
+
+      <!-- 37 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>37. Collections Boxing and Auto Boxing</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Automatic conversion between primitive data types and corresponding wrapper objects.</p><h3>Types</h3><ul><li>Boxing (Primitive to Wrapper)</li><li>Unboxing (Wrapper to Primitive)</li></ul><h3>Description & Explanation</h3><p>Handled automatically by the compiler to simplify syntax when working with collections.</p><h3>Example</h3><pre><code>Integer obj = 10; // Auto-boxing primitive int to Integer</code></pre></div></article>
+
+      <!-- 38 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>38. Collections Array List in Detail</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Resizable array implementation of the `List` interface backed by dynamic array arrays.</p><h3>Types</h3><ul><li>Dynamic resizing allocation</li></ul><h3>Description & Explanation</h3><p>Provides fast random access via indices ($O(1)$), but insertion/deletion in the middle requires shifting elements ($O(N)$).</p><h3>Example</h3><pre><code>ArrayList&lt;String&gt; list = new ArrayList&lt;&gt;(); list.add("Item");</code></pre></div></article>
+
+      <!-- 39 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>39. Collections - Linkedlist in Detail</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Doubly-linked list implementation of `List` and `Deque` interfaces.</p><h3>Types</h3><ul><li>Node pointer linkages</li></ul><h3>Description & Explanation</h3><p>Offers efficient insertions and deletions ($O(1)$) at ends, but slower random indexed lookups ($O(N)$).</p><h3>Example</h3><pre><code>LinkedList&lt;String&gt; ll = new LinkedList&lt;&gt;(); ll.addFirst("Head");</code></pre></div></article>
+
+      <!-- 40 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>40. Collections Priority Queue</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Unbounded priority queue based on a priority heap data structure.</p><h3>Types</h3><ul><li>Min-heap / Max-heap ordering</li></ul><h3>Description & Explanation</h3><p>Elements are ordered according to natural ordering or custom comparators.</p><h3>Example</h3><pre><code>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;(); pq.offer(10);</code></pre></div></article>
+
+      <!-- 41 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>41. Collections Hashing</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Computing integer hash codes to index keys for rapid lookup storage structures.</p><h3>Types</h3><ul><li>`hashCode()` and `equals()` contracts</li></ul><h3>Description & Explanation</h3><p>Hashing converts object data into bucket indexes for rapid retrieval in HashMaps and HashSets.</p><h3>Example</h3><pre><code>int code = key.hashCode();</code></pre></div></article>
+
+      <!-- 42 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>42. Map Introduction</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Object that maps unique keys to corresponding values without duplicate keys.</p><h3>Types</h3><ul><li>HashMap, TreeMap, LinkedHashMap</li></ul><h3>Description & Explanation</h3><p>Maps maintain key-value associations supporting rapid search and update operations.</p><h3>Example</h3><pre><code>Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;(); map.put("A", 1);</code></pre></div></article>
+
+      <!-- 43 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>43. Built-in Methods in Map Continued / Map Continued2</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Advanced Map API functions including compute, merge, and getOrDefault.</p><h3>Types</h3><ul><li>`putIfAbsent()`, `getOrDefault()`, `compute()`</li></ul><h3>Description & Explanation</h3><p>Streamlines conditional updates and entry manipulations in modern Map implementations.</p><h3>Example</h3><pre><code>map.putIfAbsent("Key", 100);</code></pre></div></article>
+
+      <!-- 44 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>44. Hashing Algorithm Linked Hash Map</h2><div class="badge-wrapper"><span class="tag tag-core">Collections</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Hash table and linked list implementation of the `Map` interface with predictable iteration order.</p><h3>Types</h3><ul><li>Insertion-order traversal maps</li></ul><h3>Description & Explanation</h3><p>Maintains a doubly-linked list across all entries to preserve insertion order during iterations.</p><h3>Example</h3><pre><code>Map&lt;String, String&gt; lhm = new LinkedHashMap&lt;&gt;();</code></pre></div></article>
+
+      <!-- 45 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>45. Serialization and Deserialization</h2><div class="badge-wrapper"><span class="tag tag-core">IO</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Converting object states into byte streams for storage or network transmission, and vice versa.</p><h3>Types</h3><ul><li>`Serializable` marker interface</li><li>`ObjectOutputStream` / `ObjectInputStream`</li></ul><h3>Description & Explanation</h3><p>Enables object persistence across JVM sessions or network boundaries.</p><h3>Example</h3><pre><code>ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("obj.ser"));</code></pre></div></article>
+
+      <!-- 46 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>46. File Reader & File Writer</h2><div class="badge-wrapper"><span class="tag tag-core">IO</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Character stream classes used to read from and write character data to text files.</p><h3>Types</h3><ul><li>`FileReader` (character input stream)</li><li>`FileWriter` (character output stream)</li></ul><h3>Description & Explanation</h3><p>Optimized for processing character data streams compared to raw byte stream equivalents.</p><h3>Example</h3><pre><code>FileReader fr = new FileReader("test.txt"); int c = fr.read();</code></pre></div></article>
+
+      <!-- 47 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>47. File Handling</h2><div class="badge-wrapper"><span class="tag tag-core">IO</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Java API framework for managing file paths, directories, and file metadata attributes.</p><h3>Types</h3><ul><li>`File` class utilities</li><li>`java.nio.file.Files` package</li></ul><h3>Description & Explanation</h3><p>Allows programmatic creation, deletion, renaming, and permission checking of file system resources.</p><h3>Example</h3><pre><code>File f = new File("note.txt"); boolean exists = f.exists();</code></pre></div></article>
+
+      <!-- 48 -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><div class="head-content"><h2>48. File Handling Example</h2><div class="badge-wrapper"><span class="tag tag-core">IO</span></div></div><div class="toggle-icon">+</div></div><div class="body"><h3>Definition</h3><p>Practical implementation demonstrating file creation, writing, and reading with exception safety.</p><h3>Types</h3><ul><li>Try-with-resources block exception management</li></ul><h3>Description & Explanation</h3><p>Ensures file streams close automatically to prevent file locks and memory leaks.</p><h3>Example</h3><pre><code>try (FileWriter fw = new FileWriter("demo.txt")) {
+    fw.write("NS Compiler File Handling");
+} catch (IOException e) { e.printStackTrace(); }</code></pre></div></article>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+  function toggleCard(element) {
+    const card = element.closest('.notes-card');
+    const icon = element.querySelector('.toggle-icon');
+    const isOpen = card.classList.toggle('open');
+    if (icon) icon.textContent = isOpen ? 'âˆ’' : '+';
+  }
+
+  function filterCards() {
+    const query = document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('.notes-card').forEach(card => {
+      const title = card.querySelector('.head h2').textContent.toLowerCase();
+      const content = card.querySelector('.body').textContent.toLowerCase();
+      const visible = title.includes(query) || content.includes(query);
+      card.style.display = visible ? '' : 'none';
+    });
+  }
+</script>
+
+  <script src=\"../../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

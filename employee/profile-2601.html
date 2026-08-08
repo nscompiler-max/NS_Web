@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karamala Narendra | Employee Profile</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ==========================================================================
+       NS COMPILER - Refined Elite Employee Profile & Responsive Layout
+       ========================================================================== */
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: #101B40;
+      --card-hover-bg: #162456;
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.4);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --shadow-elite: 0 8px 30px rgba(0, 0, 0, 0.4);
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-white);
+      font-family: var(--font-family);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* --- Layout Alignment --- */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar .brand {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar .brand img {
+      height: 35px;
+      border-radius: 4px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .sidebar .brand h2 {
+      font-size: 1.1rem;
+      color: var(--gold-primary);
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 15px 0;
+    }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 25px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      color: var(--text-white);
+      background: rgba(212, 175, 55, 0.1);
+      border-left: 4px solid var(--gold-primary);
+    }
+
+    .content {
+      margin-left: 260px;
+      flex: 1;
+      padding: 30px;
+      max-width: calc(100% - 260px);
+    }
+
+    /* --- Header Flex Alignment --- */
+    .page-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .page-header-flex h2 {
+      font-size: 1.6rem;
+      color: var(--text-white);
+    }
+
+    .page-header-flex h2 span {
+      color: var(--gold-primary);
+    }
+
+    /* --- Refined Profile Container --- */
+    .profile-container {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    /* --- Profile Card --- */
+    .profile-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: var(--shadow-elite);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: var(--transition-smooth);
+    }
+
+    .profile-card:hover {
+      border-color: var(--gold-light);
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid var(--gold-primary);
+      margin-bottom: 15px;
+      object-fit: cover;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .profile-name {
+      font-size: 1.3rem;
+      color: var(--text-white);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .profile-title {
+      color: var(--gold-light);
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .profile-contact {
+      margin-top: auto;
+      width: 100%;
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .profile-contact a {
+      color: var(--text-muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition-smooth);
+    }
+
+    .profile-contact a:hover {
+      color: var(--gold-light);
+    }
+
+    /* --- Details Card --- */
+    .details-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: var(--shadow-elite);
+      transition: var(--transition-smooth);
+    }
+
+    .details-card:hover {
+      border-color: var(--gold-light);
+    }
+
+    .section-title {
+      color: var(--gold-primary);
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .detail-item {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .detail-item label {
+      font-size: 0.75rem;
+      color: var(--gold-light);
+      margin-bottom: 5px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    .detail-item p {
+      font-size: 0.9rem;
+      color: var(--text-white);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border-gold);
+    }
+
+    /* --- Responsive Media Queries --- */
+    @media (max-width: 1024px) {
+      .profile-container {
+        grid-template-columns: 1fr;
+      }
+      .profile-card {
+        align-items: center;
+        text-align: center;
+      }
+      .profile-contact {
+        text-align: center;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        width: 70px;
+      }
+      .sidebar .brand h2, .sidebar ul li a span {
+        display: none;
+      }
+      .content {
+        margin-left: 70px;
+        max-width: calc(100% - 70px);
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar {
+        display: none;
+      }
+      .content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 10px;
+      }
+      .page-header-flex {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS COMPILER</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a></li>
+      <li><a href="tasks.html"><i class="fa-solid fa-list-check"></i> <span>Tasks & Progress</span></a></li>
+      <li><a href="training.html"><i class="fa-solid fa-graduation-cap"></i> <span>Training</span></a></li>
+      <li><a href="reports.html"><i class="fa-solid fa-file-lines"></i> <span>Reports</span></a></li>
+      <li><a href="profile.html" class="active"><i class="fa-solid fa-user"></i> <span>My Profile</span></a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="content">
+    
+    <div class="page-header-flex">
+      <div>
+        <h2><span>Employee</span> Profile & Portfolio</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">View your professional details, skills, and recent project contributions.</p>
+      </div>
+    </div>
+
+    <!-- Profile & Details Layout Container -->
+    <section class="profile-container">
+
+      <!-- Left Column: Profile Card -->
+      <div class="profile-card">
+        <img src="https://www.image2url.com/r2/default/images/1785856089543-aab11868-e94a-42f6-9e95-78cc7f402c9c.jpeg" alt="Karamala Narendra" class="profile-avatar" id="empAvatar">
+        <h3 class="profile-name" id="empName">Karamala Narendra</h3>
+        <p class="profile-title" id="empTitle">AI/ML & Data Science Intern</p>
+        
+        <div class="profile-contact">
+          <a href="mailto:karamalanarendra2@gmail.com" id="empEmail"><i class="fa-solid fa-envelope"></i> karamalanarendra2@gmail.com</a>
+          <a href="tel:+916309435467" id="empPhone"><i class="fa-solid fa-phone"></i> +91-6309435467</a>
+          <a><i class="fa-solid fa-location-dot"></i> Hyderabad, India</a>
+          <a href="https://github.com/Narendra5467" target="_blank"><i class="fa-brands fa-github"></i> github.com/Narendra5467</a>
+          <a href="https://linkedin.com/in/k-narendra-06435935b" target="_blank"><i class="fa-brands fa-linkedin"></i> linkedin.com/in/k-narendra...</a>
+        </div>
+      </div>
+
+      <!-- Right Column: Details Cards -->
+      <div class="grid-stack">
+
+        <!-- Professional Summary -->
+        <div class="details-card">
+          <h4 class="section-title"><i class="fa-solid fa-briefcase"></i> Professional Summary</h4>
+          <div class="details-grid">
+            <div class="detail-item" style="grid-column: 1 / -1;">
+              <label>Career Objective</label>
+              <p id="empObjective">B.Tech undergraduate in Artificial Intelligence & Data Science with hands-on experience in Python, SQL, data cleaning, feature engineering, and machine learning through internships and applied projects. Seeking an AI/ML & Data Science Internship to build data pipelines, predictive models, and AI-powered applications, while actively developing expertise in Generative AI, LLM toolchains, and lightweight API development (FastAPI/Flask) in a fast-paced, innovation-driven team.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="details-card">
+          <h4 class="section-title"><i class="fa-solid fa-graduation-cap"></i> Education</h4>
+          <div class="details-grid">
+            <div class="detail-item">
+              <label>B.Tech (AI & Data Science)</label>
+              <p id="empBTech">The ICFAI Foundation for Higher Education, Hyderabad</p>
+              <p><strong>CGPA: 8.6/10</strong> | Expected Graduation: 2027</p>
+            </div>
+            <div class="detail-item">
+              <label>Class XII (Andhra Pradesh Board)</label>
+              <p id="empXII">Narayana Junior College, Vijayawada</p>
+              <p><strong>96%</strong> | 2024</p>
+            </div>
+            <div class="detail-item">
+              <label>Class X (Andhra Pradesh Board)</label>
+              <p id="empX">Keshava Reddy Residential High School, Nerawada</p>
+              <p><strong>96%</strong> | 2022</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Skills -->
+        <div class="details-card">

@@ -1,0 +1,578 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NS COMPILER - MERN Stack Notes</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(212, 175, 55, 0.22);
+      --card-border-hover: rgba(212, 175, 55, 0.85);
+      --gold-glow: rgba(212, 175, 55, 0.18);
+      --gold: #f3c649;
+      --gold-light: #fef08a;
+      --cyan: #38bdf8;
+      --green: #4ade80;
+      --code-bg: #030712;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+
+    .notes-header {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 30px;
+    }
+
+    .notes-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .notes-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1.1;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(243, 198, 73, 0.3);
+    }
+
+    .notes-title span {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 14px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      outline: none;
+      font-size: 0.98rem;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px var(--gold-glow);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 26px;
+    }
+
+    .notes-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .notes-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .notes-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: var(--card-border-hover);
+      box-shadow: 0 20px 40px -15px var(--gold-glow), 0 0 25px rgba(212, 175, 55, 0.2);
+    }
+
+    .notes-card:hover::before {
+      opacity: 1;
+    }
+
+    .notes-card .head {
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(255, 255, 255, 0.02);
+      transition: background 0.3s ease;
+    }
+
+    .notes-card .head:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .notes-card .head-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notes-card .head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: -0.01em;
+    }
+
+    .badge-wrapper {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-react { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-node { background: rgba(74, 222, 128, 0.15); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.3); }
+    .tag-core { background: rgba(243, 198, 73, 0.15); color: var(--gold); border: 1px solid rgba(243, 198, 73, 0.3); }
+
+    .toggle-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1.2rem;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+    }
+
+    .notes-card.open .toggle-icon {
+      transform: rotate(180deg);
+      background: var(--gold);
+      color: #000;
+    }
+
+    .notes-card .body {
+      display: none;
+      padding: 0 26px 26px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .notes-card.open .body {
+      display: block;
+    }
+
+    .notes-card .body h3 {
+      color: var(--gold);
+      margin: 20px 0 10px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .notes-card .body ul {
+      padding-left: 20px;
+      margin: 0 0 16px;
+    }
+
+    .notes-card .body ul li {
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .code-wrapper {
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .notes-card .body pre {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-family: 'Fira Code', Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+      margin: 0;
+    }
+
+    .notes-card .body code {
+      color: var(--cyan);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 850px) {
+      .notes-title { flex-direction: column; align-items: flex-start; }
+      .search-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS COMPILER Logo">
+      <h2>NS</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="courses.html">My Courses</a></li>
+      <li><a href="roadmaps.html">Roadmaps</a></li>
+      <li><a href="practice.html">Practice</a></li>
+      <li><a href="python-notes.html">Python Notes</a></li>
+      <li><a href="java-notes.html">Java Notes</a></li>
+      <li><a href="cloud-tech-notes.html">Cloud Tech Notes</a></li>
+      <li><a class="active" href="mernstack-notes.html">MERN Stack Notes</a></li>
+      <li><a href="compiler.html">NS COMPILER</a></li>
+      <li><a href="ns-ai.html">NS AI</a></li>
+      <li><a href="assessments.html">Assessments</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="../login.html" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="notes-header">
+      <div class="notes-title">
+        <div>
+          <h1>MERN Stack Curriculum</h1>
+          <span>Complete full-stack notes from frontend basics to deployment and advanced architecture.</span>
+        </div>
+        <div class="search-box">
+          <input id="search" type="text" placeholder="Search MERN topic (e.g., React, Express, MongoDB)..." oninput="filterCards()">
+        </div>
+      </div>
+    </div>
+
+    <div class="notes-grid" id="notesGrid">
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>1. React Basics & Components</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-react">React</span>
+              <span class="tag tag-core">Frontend</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>React helps build dynamic user interfaces using components, props, and state.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>function Welcome() {
+  return <h2>Hello MERN</h2>;
+}</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>2. React Hooks</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-react">Hooks</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Hooks like useState and useEffect manage component state and side effects in functional components.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>import { useState, useEffect } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  useEffect(() => { document.title = count; }, [count]);
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>3. React Router</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-react">Routing</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>React Router enables navigation between pages in a single-page application.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code><Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/about" element={<About />} />
+</Routes></code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>4. Node.js & Express Basics</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-node">Backend</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Node.js runs JavaScript on the server, and Express provides a simple framework for building APIs.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>const express = require('express');
+const app = express();
+
+app.get('/', (req, res) => res.send('Hello MERN'));
+app.listen(5000);</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>5. REST APIs & CRUD</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-node">API</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>REST APIs expose endpoints for create, read, update, and delete operations between frontend and backend.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>GET /users
+POST /users
+PUT /users/:id
+DELETE /users/:id</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>6. MongoDB & Mongoose</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-node">Database</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>MongoDB stores JSON-like documents, and Mongoose provides schema-based modeling for Node apps.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>const userSchema = new mongoose.Schema({ name: String, email: String });</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>7. Authentication with JWT</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-node">Security</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>JWTs securely authenticate users by issuing signed tokens that can be verified by the server.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>jsonwebtoken.sign({ id: user._id }, process.env.JWT_SECRET)</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>8. Redux / Context API</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-react">State</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>State management tools help share data across React components in larger applications.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>const [user, setUser] = useContext(UserContext);</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>9. Deployment & Hosting</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-node">Deployment</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>MERN apps are deployed to cloud platforms with frontend hosting, backend services, and database access.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>Vercel / Netlify for React, Render / Railway / Heroku for Express</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>10. Advanced MERN Architecture</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">Advanced</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Advanced MERN applications use scalable architecture, microservices, caching, and CI/CD pipelines.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>Load Balancer + Cache + Monitoring + Auto Scaling + CI/CD</code></pre>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+  function toggleCard(element) {
+    const card = element.closest('.notes-card');
+    const isOpen = card.classList.toggle('open');
+    const icon = card.querySelector('.toggle-icon');
+    if (icon) {
+      icon.textContent = isOpen ? 'âˆ’' : '+';
+    }
+  }
+
+  function filterCards() {
+    const query = document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('.notes-card').forEach(card => {
+      const title = card.querySelector('.head h2').textContent.toLowerCase();
+      const content = card.querySelector('.body').textContent.toLowerCase();
+      const visible = title.includes(query) || content.includes(query);
+      card.style.display = visible ? 'block' : 'none';
+    });
+  }
+
+  function copyCode(button) {
+    const code = button.nextElementSibling.innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      button.textContent = 'Copied!';
+      setTimeout(() => button.textContent = 'Copy', 2000);
+    });
+  }
+</script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+
+

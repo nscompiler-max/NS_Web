@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Dashboard | NS COMPILER</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: rgba(17, 29, 74, 0.75);
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --cyan-accent: #00f0ff;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-white) !important;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Animated Glassmorphism Sidebar */
+    .sidebar {
+      background: rgba(10, 17, 40, 0.9) !important;
+      backdrop-filter: blur(15px);
+      border-right: 1px solid var(--border-gold) !important;
+      box-shadow: 5px 0 30px rgba(0, 0, 0, 0.5);
+      animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 10;
+      width: 260px;
+    }
+
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar .brand img {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .sidebar .brand img:hover { transform: scale(1.1) rotate(6deg); }
+
+    .sidebar .brand h2 {
+      color: var(--gold-primary);
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar ul { list-style: none; padding: 20px 10px; }
+    .sidebar ul li { margin-bottom: 8px; }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid transparent;
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+      transform: translateX(6px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Main Content Area */
+    .content {
+      flex: 1;
+      padding: 40px;
+      animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .topbar h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      margin-bottom: 8px;
+      text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .topbar p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-primary), #B8860B);
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+      filter: brightness(1.1);
+    }
+
+    /* Grid & Advanced Cards */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+    }
+
+    .dashboard-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 14px;
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .dashboard-card:hover {
+      border-color: var(--border-gold) !important;
+      box-shadow: 0 18px 45px rgba(212, 175, 55, 0.25);
+      transform: translateY(-4px);
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Task Stack Items */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .task-item {
+      background: rgba(5, 8, 20, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .task-item:hover {
+      border-color: var(--border-gold);
+      background: rgba(5, 8, 20, 0.85);
+    }
+
+    .task-item strong {
+      color: var(--text-white);
+      font-size: 0.95rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .task-item small {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .inline-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Status Pills */
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-pending {
+      background: rgba(239, 68, 68, 0.15);
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .status-progress {
+      background: rgba(245, 158, 11, 0.15);
+      color: #F59E0B;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .status-complete {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10B981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Buttons & Workspace Form Grid */
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan-accent);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--cyan-accent);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-grid label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-top: 6px;
+    }
+
+    .form-grid textarea {
+      width: 100%;
+      height: 90px;
+      background: rgba(5, 8, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--text-white);
+      font-size: 0.9rem;
+      resize: vertical;
+      transition: all 0.3s ease;
+    }
+
+    .form-grid textarea:focus {
+      outline: none;
+      border-color: var(--cyan-accent);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+
+    .form-grid .btn-outline {
+      align-self: flex-start;
+      margin-top: 10px;
+      padding: 8px 16px;
+      color: var(--gold-primary);
+      border-color: var(--border-gold);
+    }
+
+    .form-grid .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .task-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .inline-actions { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS COMPILER Employee</h2>
+    </div>
+    <ul>
+      <li><a class="active" href="#"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+      <li><a href="tasks.html"><i class="fa-solid fa-list-check"></i> Tasks</a></li>
+      <li><a href="training.html"><i class="fa-solid fa-chalkboard-user"></i> Training</a></li>
+      <li><a href="reports.html"><i class="fa-solid fa-chart-column"></i> Reports</a></li>
+      <li><a href="profile.html" id="employeeProfileLink"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content View -->
+  <main class="content">
+    <header class="topbar">
+      <div>
+        <h2>Task Board</h2>
+        <p>Track assignments from managers and update your progress in real time.</p>
+      </div>
+      <a class="btn-primary" href="profile.html" id="employeeViewProfileBtn"><i class="fa-solid fa-user-gear"></i> View Profile</a>
+    </header>
+
+    <section class="dashboard-grid">
+      <div class="dashboard-card">
+        <h3>Assigned Work <i class="fa-solid fa-list-check" style="color: var(--gold-primary);"></i></h3>
+        <div class="list-stack" id="taskList"></div>
+      </div>
+      
+      <div class="dashboard-card">
+        <h3>Workspace <i class="fa-solid fa-code" style="color: var(--cyan-accent);"></i></h3>
+        <div class="form-grid">
+          <label>Build Course Notes</label>
+          <textarea placeholder="Draft your module notes, summary, and examples"></textarea>
+          <label>Coding Challenge</label>
+          <textarea placeholder="Write a challenge topic or pseudocode snippet"></textarea>
+          <button class="btn-outline" onclick="saveDraftNotification()"><i class="fa-solid fa-floppy-disk"></i> Save Draft</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  // Canvas particle background integration (Gold/Navy Theme)
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.6;
+      this.speedY = (Math.random() - 0.5) * 0.6;
+      this.opacity = Math.random() * 0.4 + 0.2;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+    }
+    draw() {
+      ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 30; i++) particles.push(new Particle());
+
+  function animateCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateCanvas);
+  }
+  animateCanvas();
+
+  const sampleTasks = [
+    { id: 'T-101', title: 'Build Java notes module', status: 'Pending' },
+    { id: 'T-102', title: 'Prepare Python quiz content', status: 'In Progress' },
+    { id: 'T-103', title: 'Draft coding challenge prompt', status: 'Completed' }
+  ];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof requireAuth === 'function') {
+      const currentUser = requireAuth(['EMPLOYEE', 'ADMIN']);
+      if (!currentUser) return;
+    }
+    const currentUser = JSON.parse(localStorage.getItem('ns_current_user') || localStorage.getItem('nscompiler_user') || '{}');
+    renderTasks(currentUser.userId);
+  });
+
+  function renderTasks(userId) {
+    const taskList = document.getElementById('taskList');
+    if (!taskList) return;
+    const tasks = typeof getAssignedTasks === 'function' ? getAssignedTasks(userId) : sampleTasks;
+    taskList.innerHTML = tasks.length ? tasks.map(task => `
+      <div class="task-item">
+        <div>
+          <strong>${task.title}</strong>
+          <small>Assigned by Manager</small>
+        </div>
+        <div class="inline-actions">
+          <span class="status-pill ${task.status === 'COMPLETED' || task.status === 'Completed' ? 'status-complete' : task.status === 'IN_PROGRESS' || task.status === 'In Progress' ? 'status-progress' : 'status-pending'}">${task.status.replace('_', ' ')}</span>
+          <button class="btn-outline" onclick="updateStatus('${task.id}', '${userId}')">Update</button>
+        </div>
+      </div>
+    `).join('') : '<p>No assigned tasks yet.</p>';
+  }
+
+  function updateStatus(id, userId) {
+    const statusMap = ['Pending', 'In Progress', 'Completed'];
+    const task = getAssignedTasks(userId).find(t => t.id === id);
+    if (task && typeof updateAssignedTaskStatus === 'function') {
+      const normalizedStatus = task.status === 'ASSIGNED' ? 'Pending' : task.status.replace('_', ' ');
+      const currentIndex = statusMap.indexOf(normalizedStatus);
+      updateAssignedTaskStatus(id, statusMap[(currentIndex + 1) % statusMap.length].toUpperCase().replace('IN PROGRESS', 'IN_PROGRESS'));
+      renderTasks(userId);
+    }
+  }
+
+  function saveDraftNotification() {
+    const btn = event.currentTarget;
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Saved Successfully';
+    btn.style.borderColor = '#10B981';
+    btn.style.color = '#10B981';
+    setTimeout(() => {
+      btn.innerHTML = originalHTML;
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }, 2000);
+  }
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const currentUser = JSON.parse(localStorage.getItem('ns_current_user') || localStorage.getItem('nscompiler_user') || '{}');
+    const profileMap = {
+      'NS-2601': 'profile-2601.html',
+      'NS-2609': 'profile-2609.html',
+      'NS-2611': 'profile-2611.html'
+    };
+    const target = profileMap[currentUser.userId] || 'profile.html';
+    const profileLink = document.getElementById('employeeProfileLink');
+    const viewProfileBtn = document.getElementById('employeeViewProfileBtn');
+
+    if (profileLink) profileLink.href = target;
+    if (viewProfileBtn) viewProfileBtn.href = target;
+  });
+</script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

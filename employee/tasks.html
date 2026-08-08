@@ -1,0 +1,585 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks & Progress Tracker | NS COMPILER</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ==========================================================================
+       NS COMPILER - Refined Elite Theme & Responsive Layout System
+       ========================================================================== */
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: #101B40;
+      --card-hover-bg: #162456;
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.4);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --success-green: #22C55E;
+      --shadow-elite: 0 8px 30px rgba(0, 0, 0, 0.4);
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-white);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* --- Layout Alignment --- */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar .brand {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar .brand img {
+      height: 35px;
+      border-radius: 4px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .sidebar .brand h2 {
+      font-size: 1.1rem;
+      color: var(--gold-primary);
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 15px 0;
+    }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 25px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      color: var(--text-white);
+      background: rgba(212, 175, 55, 0.1);
+      border-left: 4px solid var(--gold-primary);
+    }
+
+    .content {
+      margin-left: 260px;
+      flex: 1;
+      padding: 30px;
+      max-width: calc(100% - 260px);
+    }
+
+    /* --- Header Flex Alignment --- */
+    .page-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .page-header-flex h2 {
+      font-size: 1.6rem;
+      color: var(--text-white);
+    }
+
+    .page-header-flex h2 span {
+      color: var(--gold-primary);
+    }
+
+    /* --- Refined Form Container --- */
+    .task-update-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-elite);
+      transition: var(--transition-smooth);
+    }
+
+    .task-update-card:hover {
+      border-color: var(--gold-light);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-white);
+      font-size: 0.92rem;
+      transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+      border-color: var(--gold-primary);
+      outline: none;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
+    }
+
+    /* --- Buttons with Hover Effects --- */
+    .btn-gold {
+      background: linear-gradient(135deg, #D4AF37 0%, #aa8c2c 100%);
+      color: #050814;
+      border: none;
+      padding: 12px 24px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition-smooth);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    /* --- Interactive Grid Cards (Upcoming Reminders & Status) --- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .dashboard-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 20px;
+      transition: var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--gold-primary);
+      opacity: 0.4;
+      transition: var(--transition-smooth);
+    }
+
+    .dashboard-card:hover {
+      background: var(--card-hover-bg);
+      border-color: var(--border-gold);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-elite);
+    }
+
+    .dashboard-card:hover::before {
+      opacity: 1;
+    }
+
+    .dashboard-card h3 {
+      font-size: 1rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dashboard-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* --- Clean Table Styling with Hover --- */
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-elite);
+      overflow-x: auto;
+    }
+
+    .task-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+
+    .task-history-table th, .task-history-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+    }
+
+    .task-history-table th {
+      color: var(--gold-primary);
+      background: rgba(0, 0, 0, 0.3);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+    }
+
+    .task-history-table tbody tr {
+      transition: var(--transition-smooth);
+    }
+
+    .task-history-table tbody tr:hover {
+      background: var(--card-hover-bg);
+    }
+
+    .badge-status {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-progress {
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold-primary);
+      border: 1px solid var(--border-gold);
+    }
+
+    .badge-completed {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success-green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    /* --- Responsive Media Queries --- */
+    @media (max-width: 900px) {
+      .sidebar {
+        width: 70px;
+      }
+      .sidebar .brand h2, .sidebar ul li a span {
+        display: none;
+      }
+      .content {
+        margin-left: 70px;
+        max-width: calc(100% - 70px);
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar {
+        display: none;
+      }
+      .content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 10px;
+      }
+      .page-header-flex {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS COMPILER</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a></li>
+      <li><a class="active" href="tasks.html"><i class="fa-solid fa-list-check"></i> <span>Tasks & Progress</span></a></li>
+      <li><a href="training.html"><i class="fa-solid fa-graduation-cap"></i> <span>Training</span></a></li>
+      <li><a href="reports.html"><i class="fa-solid fa-file-lines"></i> <span>Reports</span></a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="content">
+    
+    <div class="page-header-flex">
+      <div>
+        <h2><span>Assigned Tasks</span> & Real-Time Live Tracker</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Manage tasks, update current milestones, track completion ratios, and view upcoming deadlines.</p>
+      </div>
+      <button class="btn-gold" id="quickReminderBtn"><i class="fa-solid fa-bell"></i> Upcoming Reminders</button>
+    </div>
+
+    <!-- Interactive Grid Cards (Upcoming Reminders & Follow-ups) -->
+    <section class="dashboard-grid">
+      <div class="dashboard-card">
+        <h3><i class="fa-solid fa-code-merge"></i> Next Code Review</h3>
+        <p id="reminder-review">Scheduled for tomorrow at 11:00 AM with Tech Lead.</p>
+      </div>
+      <div class="dashboard-card">
+        <h3><i class="fa-solid fa-clock"></i> Upcoming Milestones</h3>
+        <p id="reminder-milestone">AI Pipeline optimization due in 2 days.</p>
+      </div>
+      <div class="dashboard-card">
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> Priority Follow-Up</h3>
+        <p id="reminder-priority">Clear pending pull requests before sprint review.</p>
+      </div>
+      <div class="dashboard-card">
+        <h3><i class="fa-solid fa-circle-check"></i> Sync Status</h3>
+        <p id="reminder-sync">Real-Time Database: Fully Connected & Active.</p>
+      </div>
+    </section>
+
+    <!-- Task Update Form Card -->
+    <section class="task-update-card">
+      <h3 style="color: var(--gold-primary); margin-bottom: 20px; font-size: 1.1rem;">
+        <i class="fa-solid fa-pen-to-square"></i> Submit & Update Active Task Progress
+      </h3>
+      <form id="taskUpdateForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="assignedTask">Assigned Task</label>
+            <input type="text" id="assignedTask" class="form-control" placeholder="e.g., Cyberbullying Detection Module" required>
+          </div>
+          <div class="form-group">
+            <label for="currentlyWorking">Currently Working On</label>
+            <input type="text" id="currentlyWorking" class="form-control" placeholder="e.g., Optimizing CNN layers & metrics" required>
+          </div>
+          <div class="form-group">
+            <label for="taskStatus">Status</label>
+            <select id="taskStatus" class="form-control" required>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="completionPercentage">Completion Percentage (%)</label>
+            <input type="number" id="completionPercentage" class="form-control" min="0" max="100" placeholder="e.g., 85" required>
+          </div>
+          <div class="form-group" style="grid-column: span auto;">
+            <label for="completedTimestamp">Completion Timestamp</label>
+            <input type="datetime-local" id="completedTimestamp" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn-gold" id="saveTaskBtn">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Save & Sync to Database
+        </button>
+      </form>
+    </section>
+
+    <!-- Live Task Submissions Feed Table -->
+    <section class="table-container">
+      <h3 style="margin-bottom: 15px; color: var(--gold-primary); font-size: 1.1rem;">
+        <i class="fa-solid fa-list-check"></i> Live Task Progress Log
+      </h3>
+      <div style="overflow-x: auto;">
+        <table class="task-history-table">
+          <thead>
+            <tr>
+              <th>Assigned Task</th>
+              <th>Current Focus</th>
+              <th>Status</th>
+              <th>Progress</th>
+              <th>Completion Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="taskTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--text-muted);">Synchronizing with real-time database...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<!-- Firebase SDK (Compat) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Clean rogue carriage returns if any
+    document.querySelectorAll("script").forEach(s => {
+      if (!s.src && s.innerHTML.includes("\\r\\n")) {
+        s.innerHTML = s.innerHTML.replace(/\\r\\n/g, "\n");
+      }
+    });
+
+    let db;
+    const userId = localStorage.getItem("ns_user_id") || "trainee_2609";
+    const tableBody = document.getElementById("taskTableBody");
+    const taskForm = document.getElementById("taskUpdateForm");
+    const reminderBtn = document.getElementById("quickReminderBtn");
+
+    reminderBtn.addEventListener("click", () => {
+      alert("Upcoming Reminder: Review code submission with mentor by 05:00 PM today.");
+    });
+
+    try {
+      if (typeof firebase !== 'undefined' && window.firebaseConfig) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(window.firebaseConfig);
+        }
+        db = firebase.database();
+        const userTasksRef = db.ref(`user_tasks/${userId}`);
+
+        userTasksRef.on('value', (snapshot) => {
+          const data = snapshot.val();
+          tableBody.innerHTML = "";
+          if (data) {
+            Object.keys(data).forEach(key => {
+              const task = data[key];
+              const isCompleted = task.status === 'Completed';
+              const badgeClass = isCompleted ? 'badge-completed' : 'badge-progress';
+              const iconClass = isCompleted ? 'fa-circle-check' : 'fa-spinner fa-spin';
+              
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                <td><strong>${task.assignedTask || 'N/A'}</strong></td>
+                <td>${task.currentlyWorking || 'N/A'}</td>
+                <td><span class="badge-status ${badgeClass}"><i class="fa-solid ${iconClass}"></i> ${task.status || 'In Progress'}</span></td>
+                <td><strong>${task.completionPercentage || 0}%</strong></td>
+                <td>${task.completedTimestamp ? new Date(task.completedTimestamp).toLocaleString() : 'Pending Completion'}</td>
+              `;
+              tableBody.appendChild(row);
+            });
+          } else {
+            userTasksRef.push({
+              assignedTask: "Cyberbullying Detection Setup",
+              currentlyWorking: "Configuring hybrid model pipelines",
+              status: "In Progress",
+              completionPercentage: 70,
+              completedTimestamp: ""
+            });
+          }
+        }, (error) => {
+          console.error("Firebase read error:", error);
+          loadLocalFallbackTasks();
+        });
+
+        taskForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const newTask = {
+            assignedTask: document.getElementById("assignedTask").value,
+            currentlyWorking: document.getElementById("currentlyWorking").value,
+            status: document.getElementById("taskStatus").value,
+            completionPercentage: document.getElementById("completionPercentage").value,
+            completedTimestamp: document.getElementById("completedTimestamp").value,
+            updatedAt: new Date().toISOString()
+          };
+
+          userTasksRef.push(newTask).then(() => {
+            alert("Task progress successfully updated and synced!");
+            taskForm.reset();
+          }).catch(err => {
+            alert("Error syncing task: " + err.message);
+          });
+        });
+
+      } else {
+        loadLocalFallbackTasks();
+      }
+    } catch (err) {
+      console.warn("Real-time DB connection failed, utilizing offline fallback:", err);
+      loadLocalFallbackTasks();
+    }
+
+    function loadLocalFallbackTasks() {
+      tableBody.innerHTML = `
+        <tr>
+          <td><strong>Cyberbullying Detection Module</strong></td>
+          <td>Writing evaluation & testing scripts</td>
+          <td><span class="badge-status badge-progress"><i class="fa-solid fa-spinner fa-spin"></i> In Progress</span></td>
+          <td><strong>85%</strong></td>
+          <td>Pending (Offline Cache Mode)</td>
+        </tr>
+      `;
+    }
+  });
+</script>
+<script src="../assets/js/dashboard.js"></script>
+
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

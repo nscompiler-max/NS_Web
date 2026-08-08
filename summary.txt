@@ -1,0 +1,119 @@
+Workspace Summary:
+
+- HTML files: index.html, login.html, forgot-password.html, reset-password.html
+- Admin pages: dashboard.html, profile.html, profile-2603.html, reports.html, settings.html, users.html
+- Employee pages: dashboard.html, profile.html, profile-2601.html, profile-2609.html, profile-2611.html, reports.html, tasks.html, training.html
+- Manager pages: approvals.html, dashboard.html, profile.html, profile-2604.html, profile-2607.html, settings.html, team.html
+- Student pages: assessments.html, cloud-tech-notes.html, compiler.html, courses.html, dashboard.html, java-notes.html, mernstack-notes.html, ns-ai.html, practice.html, problem.html, profile.html, python-notes.html, python-slides.html, roadmaps.html
+- Assets: CSS, icons, images, JS scripts for auth, dashboard, login, problem, student courses/practice/roadmaps, common utilities, and config
+
+Detailed file descriptions:
+
+Root
+- index.html: main landing/home page
+- login.html: login page for user authentication
+- forgot-password.html: password reset request page
+- reset-password.html: password reset entry page
+
+Admin pages
+- admin/dashboard.html: admin dashboard overview
+- admin/profile.html: admin profile page
+- admin/profile-2603.html: admin profile variant or specific user profile view
+- admin/reports.html: admin reports and analytics page
+- admin/settings.html: admin settings page
+- admin/users.html: admin user management page
+
+Employee pages
+- employee/dashboard.html: employee dashboard overview
+- employee/profile.html: employee profile page
+- employee/profile-2601.html: employee profile variant or specific user profile view
+- employee/profile-2609.html: employee profile variant or specific user profile view
+- employee/profile-2611.html: employee profile variant or specific user profile view
+- employee/reports.html: employee reports page
+- employee/tasks.html: employee tasks management page
+- employee/training.html: employee training/resources page
+
+Manager pages
+- manager/dashboard.html: manager dashboard overview
+- manager/profile.html: manager profile page
+- manager/profile-2604.html: manager profile variant or specific user profile view
+- manager/profile-2607.html: manager profile variant or specific user profile view
+- manager/settings.html: manager settings page
+- manager/team.html: manager team management page
+- manager/approvals.html: manager approvals/review page
+
+Student pages
+- student/dashboard.html: student dashboard overview
+- student/profile.html: student profile page
+- student/problem.html: student problem-solving/exercises page
+- student/practice.html: student practice activities page
+- student/assessments.html: student assessments/tests page
+- student/courses.html: student courses page
+- student/compiler.html: student compiler page
+- student/cloud-tech-notes.html: cloud technology notes page
+- student/java-notes.html: Java notes page
+- student/mernstack-notes.html: MERN stack notes page
+- student/ns-ai.html: AI-related student content page
+- student/python-notes.html: Python notes page
+- student/python-slides.html: Python slide/presentation page
+- student/roadmaps.html: student learning roadmap page
+
+Assets — JavaScript
+- assets/js/api.js: API request/helper functions
+- assets/js/auth.js: authentication-related client logic
+- assets/js/common.js: shared/common JavaScript utilities
+- assets/js/config.js: app configuration or constants
+- assets/js/dashboard.js: dashboard page behavior
+- assets/js/login.js: login page interactions
+- assets/js/problem.js: problem page interactions
+- assets/js/student-courses.js: student courses page logic
+- assets/js/student-practice.js: student practice page logic
+- assets/js/student-roadmaps.js: student roadmap page logic
+
+Assets — CSS
+- assets/css/variables.css: CSS variables and theme definitions
+- assets/css/style.css: main site styling
+- assets/css/auth.css: authentication page styling
+- assets/css/dashboard.css: dashboard-specific styling
+- assets/css/responsive.css: responsive/mobile layout styling
+
+Assets — Icons / Images
+- assets/icons/logo.svg: logo icon asset
+- assets/images/hero.svg: hero image/illustration asset
+
+Course Analytics & Progress Platform Documentation
+- Designed for the NS COMPILER student portal.
+- Focuses on per-course academic tracking, assignments, coding tests, skill mastery, and placement drives.
+- Excludes leaderboard features.
+
+System Overview & Flow Diagram
+[ User Login / Student Portal Dashboard ]
+                   │
+                   ▼
+     [ My Courses Page (Hub) ]
+                   │
+    ┌────────────────┴──────────────┐
+    ▼                             ▼
+[ Select Course ] ────────► [ Dynamic Context Switcher ]
+    │                             │
+    ├─────────────────────────────┼─────────────────────────────┐
+    ▼                             ▼                             ▼
+[ Aggregate Metrics ]     [ Skills Acquired ]          [ Assignments Flow ]
+(Total, Solved, Attempted) (Beginner/Intermediate)     (Quizzes & Coding)
+    │                             │                             │
+    └─────────────────────────────┼─────────────────────────────┘
+                                  ▼
+                     [ Tests & Placement Drives ]
+                     (Upcoming Tests & Drive Stats)
+
+Required Pages, Descriptions & Prompts
+- Dashboard (`dashboard.html`): Central hub providing an overview of recent lessons, quick stats, and navigation shortcuts across all platform modules.
+  Prompt: "Create an advanced glassmorphism student dashboard for NS COMPILER with dark gold/navy theme, navigation sidebar, and aggregate summary metrics."
+- My Courses & Analytics (`courses.html`): Per-course analytics tracking engine featuring a course selector dropdown, dynamic aggregate metric cards, skills acquired breakdown, and topic assignment progress.
+  Prompt: "Create a comprehensive Course Analytics page featuring a course switcher, metrics summary bar, skills mastery stars, assignment module progress bars, and placement drive data without leaderboards."
+- Assessments (`assessments.html`): Dedicated test center handling weekly quizzes, coding test environments, progress reports, and scheduled proctored exams.
+  Prompt: "Build an Assessments management page for NS COMPILER with live proctoring telemetry status, weekly quiz modules, coding test sandboxes, and scheduled exam trackers."
+- Practice & Compiler (`compiler.html`): Interactive coding and compiler environment for testing algorithmic scenarios and practice problem sets under exam conditions.
+  Prompt: "Design a high-performance NS COMPILER terminal workspace and practice environment featuring multi-language code editors and test case result validation."
+
+This file was created on request to provide a general workspace summary.

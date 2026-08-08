@@ -1,0 +1,488 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessments | NS COMPILER Student Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: rgba(17, 29, 74, 0.75);
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --cyan-accent: #00f0ff;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-white) !important;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism Sidebar */
+    .sidebar {
+      background: rgba(10, 17, 40, 0.9) !important;
+      backdrop-filter: blur(15px);
+      border-right: 1px solid var(--border-gold) !important;
+      box-shadow: 5px 0 30px rgba(0, 0, 0, 0.5);
+      animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 10;
+      width: 270px;
+    }
+
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar .brand img {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      object-fit: cover;
+    }
+
+    .sidebar .brand h2 {
+      color: var(--gold-primary);
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar ul { list-style: none; padding: 15px 10px; margin: 0; max-height: calc(100vh - 90px); overflow-y: auto; }
+    .sidebar ul::-webkit-scrollbar { width: 4px; }
+    .sidebar ul::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 4px; }
+    
+    .sidebar ul li { margin-bottom: 6px; }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid transparent;
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+      transform: translateX(4px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      padding: 40px;
+      animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      margin-bottom: 8px;
+      text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .content > p {
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      font-size: 1.05rem;
+    }
+
+    .assessments-flex-container {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    /* Advanced Glass Cards */
+    .dashboard-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 14px;
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+      transition: left 0.7s ease;
+      pointer-events: none;
+    }
+
+    .dashboard-card:hover::before { left: 100%; }
+
+    .dashboard-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--border-gold) !important;
+      box-shadow: 0 18px 45px rgba(212, 175, 55, 0.3);
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+
+    .dashboard-card:hover h3 { color: var(--gold-primary); }
+
+    .dashboard-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    /* Form Controls & Action Buttons */
+    .form-group {
+      margin-top: 10px;
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      font-size: 0.75rem;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(5, 8, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-white);
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--cyan-accent);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+    .btn-action {
+      background: linear-gradient(135deg, var(--gold-primary), #B8860B);
+      color: #000;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+      filter: brightness(1.1);
+    }
+
+    /* Live Telemetry Panel */
+    .backend-live-panel {
+      background: rgba(10, 17, 40, 0.85);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 22px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .metric-group {
+      display: flex;
+      gap: 30px;
+    }
+
+    .metric-box h4 {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .metric-box span {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--cyan-accent);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--gold-primary);
+      font-weight: 600;
+      background: rgba(212, 175, 55, 0.1);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .sync-status i {
+      animation: fa-spin 2s linear infinite;
+    }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .backend-live-panel { flex-direction: column; gap: 15px; align-items: flex-start; }
+      .metric-group { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="layout">
+
+  <!-- Student Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS Student</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> <span>Dashboard</span></a></li>
+      <li><a href="courses.html"><i class="fa-solid fa-book-open"></i> <span>My Courses</span></a></li>
+      <li><a href="roadmaps.html"><i class="fa-solid fa-map"></i> <span>Roadmaps</span></a></li>
+      <li><a href="practice.html"><i class="fa-solid fa-code"></i> <span>Practice</span></a></li>
+      <li><a href="compiler.html"><i class="fa-solid fa-terminal"></i> <span>NS COMPILER</span></a></li>
+      <li><a href="ns-ai.html"><i class="fa-solid fa-robot"></i> <span>NS AI</span></a></li>
+      <li><a class="active" href="assessments.html"><i class="fa-solid fa-clipboard-list"></i> <span>Assessments</span></a></li>
+      <li><a href="profile.html"><i class="fa-solid fa-id-card"></i> <span>Profile</span></a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Content Workspace -->
+  <main class="content">
+    <div class="assessments-flex-container">
+      <div>
+        <h2>Assessments</h2>
+        <p>Prepare for your evaluations with quizzes, coding tests, and timed challenges.</p>
+      </div>
+
+      <!-- Live Assessment Summary Panel -->
+      <div class="backend-live-panel">
+        <div class="metric-group">
+          <div class="metric-box">
+            <h4>Completed Quizzes</h4>
+            <span style="color: #10B981;">14 / 16</span>
+          </div>
+          <div class="metric-box">
+            <h4>Average Score</h4>
+            <span>92.5%</span>
+          </div>
+          <div class="metric-box">
+            <h4>Pending Exams</h4>
+            <span id="pending-count">2</span>
+          </div>
+        </div>
+        <div class="sync-status">
+          <i class="fa-solid fa-rotate"></i> Secure Proctoring Active
+        </div>
+      </div>
+
+      <!-- Grid Cards Container -->
+      <section class="dashboard-grid">
+        <div class="dashboard-card" onclick="triggerAssessmentAction('quiz')">
+          <h3>Weekly Quiz <i class="fa-solid fa-list-check" style="color: var(--gold-primary);"></i></h3>
+          <p>Test knowledge on recent lessons and track your accuracy.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Select Module Topic</label>
+            <select class="form-control" id="quizTopic">
+              <option value="python">Python Algorithms & DS</option>
+              <option value="java">Java OOP Principles</option>
+              <option value="mern">MERN Full-Stack APIs</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerAssessmentAction('quiz-start')"><i class="fa-solid fa-play"></i> Start Quiz</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerAssessmentAction('coding')">
+          <h3>Coding Tests <i class="fa-solid fa-code" style="color: var(--cyan-accent);"></i></h3>
+          <p>Submit solutions under exam conditions and review test cases.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Test Environment</label>
+            <select class="form-control" id="testEnv">
+              <option value="timed">Timed 45-Min Challenge</option>
+              <option value="unlimited">Practice Sandbox Mode</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerAssessmentAction('coding-launch')"><i class="fa-solid fa-terminal"></i> Launch Test</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerAssessmentAction('report')">
+          <h3>Progress Report <i class="fa-solid fa-chart-line" style="color: var(--gold-primary);"></i></h3>
+          <p>Review your score trends and identify technical improvement areas.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Performance Rating</label>
+            <input type="text" class="form-control" value="Top 5% Cohort Standing" readonly>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerAssessmentAction('report-view')"><i class="fa-solid fa-eye"></i> View Analytics</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerAssessmentAction('exams')">
+          <h3>Scheduled Exams <i class="fa-solid fa-calendar-check" style="color: var(--cyan-accent);"></i></h3>
+          <p>View upcoming proctored assessments and absolute submission deadlines.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Next Deadline</label>
+            <input type="text" class="form-control" value="Cloud DevOps Midterm (Aug 10)" readonly>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerAssessmentAction('exams-calendar')"><i class="fa-solid fa-calendar-days"></i> View Schedule</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  // Canvas particle background integration (Gold/Navy Theme)
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.6;
+      this.speedY = (Math.random() - 0.5) * 0.6;
+      this.opacity = Math.random() * 0.4 + 0.2;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+    }
+    draw() {
+      ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 30; i++) particles.push(new Particle());
+
+  function animateCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateCanvas);
+  }
+  animateCanvas();
+
+  // Action Dispatch Handler for Student Assessments
+  function triggerAssessmentAction(actionType) {
+    console.log(`Executing assessment action for module: ${actionType}`);
+    
+    // Visual feedback hook
+    const card = event.currentTarget.closest('.dashboard-card') || event.currentTarget;
+    card.style.transform = 'scale(0.98)';
+    setTimeout(() => card.style.transform = '', 200);
+
+    alert(`Assessment module '${actionType}' activated successfully in NS COMPILER student portal!`);
+  }
+</script>
+
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

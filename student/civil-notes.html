@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Civil Engineering & AutoCAD | NS COMPILER</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background: #070B19; color: #fff; }
+    .course-shell { max-width: 1180px; margin: 0 auto; }
+    .course-hero { padding: 28px; margin-bottom: 22px; border: 1px solid rgba(212,175,55,.35); border-radius: 10px; background: linear-gradient(135deg, rgba(10,17,40,.98), rgba(17,29,74,.94)); }
+    .course-hero h1 { margin: 0 0 8px; color: #F3E5AB; }
+    .course-hero p { max-width: 820px; color: #94A3B8; line-height: 1.7; }
+    .course-meta { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+    .course-meta span { padding: 6px 10px; border: 1px solid rgba(212,175,55,.35); border-radius: 999px; color: #F3E5AB; font-size: .78rem; }
+    .course-tools { display: flex; gap: 12px; margin-bottom: 18px; }
+    .course-tools input { flex: 1; min-width: 0; padding: 12px; border: 1px solid rgba(212,175,55,.3); border-radius: 6px; background: #0A1128; color: #fff; }
+    .syllabus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .module { border: 1px solid rgba(212,175,55,.22); border-radius: 8px; background: rgba(17,29,74,.76); overflow: hidden; }
+    .module summary { cursor: pointer; padding: 16px; color: #F3E5AB; font-weight: 700; list-style: none; }
+    .module summary::-webkit-details-marker { display: none; }
+    .module summary::after { content: '+'; float: right; color: #D4AF37; font-size: 1.2rem; }
+    .module[open] summary::after { content: '-'; }
+    .module-body { padding: 0 16px 16px; color: #CBD5E1; line-height: 1.65; }
+    .module-body ul { margin: 8px 0 0; padding-left: 20px; }
+    .module-body li { margin-bottom: 5px; }
+    .module-body strong { color: #F3E5AB; }
+    .btn-link { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 6px; text-decoration: none; background: #D4AF37; color: #111; font-weight: 700; }
+    @media (max-width: 640px) { .course-tools { display: block; } .course-tools input { width: 100%; margin-bottom: 10px; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo"><h2>NS COMPILER</h2></div>
+      <ul>
+        <li><a href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a class="active" href="civil-notes.html"><i class="fa-solid fa-building-columns"></i> Civil Engineering</a></li>
+        <li><a href="courses.html"><i class="fa-solid fa-book-open"></i> My Courses</a></li>
+        <li><a href="compiler.html"><i class="fa-solid fa-terminal"></i> NS COMPILER</a></li>
+        <li><a href="profile.html"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+        <li><a href="../login.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+      </ul>
+    </aside>
+    <main class="content"><div class="course-shell">
+      <section class="course-hero">
+        <h1>Civil Engineering, AutoCAD & Construction</h1>
+        <p>A complete civil engineering path from technical drawing and surveying to structural design, construction planning, infrastructure, project estimation, and sustainable development.</p>
+        <div class="course-meta"><span>Civil Engineering</span><span>Beginner to Advanced</span><span>AutoCAD + Design</span><span>Construction Practice</span></div>
+        <div style="margin-top:18px;"><a class="btn-link" href="dashboard.html"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a></div>
+      </section>
+      <div class="course-tools"><input id="moduleSearch" placeholder="Search surveying, AutoCAD, concrete, roads, structures..."><span style="align-self:center;color:#94A3B8;">14 complete modules</span></div>
+      <section class="syllabus-grid" id="syllabusGrid">
+        <details class="module" open><summary>1. Civil Engineering Foundations</summary><div class="module-body"><ul><li>Branches of civil engineering, project lifecycle, site safety, professional ethics, and engineering units.</li><li>Construction workflow: feasibility, planning, design, approvals, execution, quality control, and handover.</li><li>Reading plans, sections, elevations, specifications, schedules, and technical documentation.</li></ul></div></details>
+        <details class="module"><summary>2. Engineering Drawing & AutoCAD</summary><div class="module-body"><ul><li>Drawing standards, scales, lettering, line types, dimensions, symbols, layers, blocks, and templates.</li><li>AutoCAD coordinates, snaps, grids, commands, polylines, offsets, trims, hatches, text, dimensions, and layouts.</li><li>2D floor plans, sections, elevations, details, plotting, sheet setup, and revision control.</li><li>Introduction to 3D modeling, surfaces, views, rendering, and BIM/Revit awareness.</li></ul></div></details>
+        <details class="module"><summary>3. Surveying & Geomatics</summary><div class="module-body"><ul><li>Chain, compass, plane-table, prismatic compass, and basic field-book methods.</li><li>Leveling, reduced levels, rise/fall, height of instrument, profiles, and contour mapping.</li><li>Theodolite, total station, traversing, coordinate calculation, error adjustment, and setting out.</li><li>GPS/GNSS, GIS basics, remote sensing, drone surveys, and digital terrain models.</li></ul></div></details>
+        <details class="module"><summary>4. Building Materials & Construction</summary><div class="module-body"><ul><li>Cement, aggregates, sand, bricks, blocks, timber, steel, glass, tiles, paints, and modern materials.</li><li>Mortar, concrete mixing, batching, transportation, placing, compaction, curing, formwork, and reinforcement.</li><li>Masonry, foundations, columns, beams, slabs, roofs, stairs, doors, windows, finishes, and waterproofing.</li></ul></div></details>
+        <details class="module"><summary>5. Strength of Materials</summary><div class="module-body"><ul><li>Stress, strain, elasticity, Hooke's law, Poisson ratio, temperature effects, and material properties.</li><li>Axial loading, shear force, bending moment, torsion, principal stress, and Mohr's circle.</li><li>Beam deflection, buckling, columns, energy methods, and safe working stresses.</li></ul></div></details>
+        <details class="module"><summary>6. Structural Analysis</summary><div class="module-body"><ul><li>Support reactions, determinate/indeterminate structures, trusses, frames, and influence lines.</li><li>Shear force and bending moment diagrams for beams and frames.</li><li>Moment distribution, slope deflection, stiffness concepts, matrix methods, and structural software awareness.</li></ul></div></details>
+        <details class="module"><summary>7. Reinforced Concrete Design</summary><div class="module-body"><ul><li>Limit-state design, loads, load combinations, durability, cover, bond, development length, and detailing principles.</li><li>Design of singly/doubly reinforced beams, T-beams, one-way/two-way slabs, stairs, and serviceability checks.</li><li>Columns, isolated/combined foundations, retaining walls, ductile detailing, and drawing preparation.</li></ul></div></details>
+        <details class="module"><summary>8. Steel Structures</summary><div class="module-body"><ul><li>Steel grades, tension members, compression members, slenderness, buckling, and design philosophy.</li><li>Bolted/riveted/welded connections, beams, column bases, trusses, industrial sheds, and bracing.</li><li>Fabrication drawings, corrosion protection, erection sequence, inspection, and safety.</li></ul></div></details>
+        <details class="module"><summary>9. Geotechnical Engineering</summary><div class="module-body"><ul><li>Soil formation, phase relationships, index properties, classification, compaction, permeability, and seepage.</li><li>Effective stress, consolidation, shear strength, earth pressure, slope stability, and site investigation.</li><li>Shallow/deep foundations, bearing capacity, settlement, piles, rafts, retaining structures, and ground improvement.</li></ul></div></details>
+        <details class="module"><summary>10. Transportation Engineering</summary><div class="module-body"><ul><li>Highway planning, surveys, geometric design, sight distance, curves, gradients, intersections, and drainage.</li><li>Traffic studies, signals, signs, markings, pavement materials, flexible/rigid pavement, and maintenance.</li><li>Railways, airports, ports, tunnels, public transport, intelligent transport, and road safety.</li></ul></div></details>
+        <details class="module"><summary>11. Water Resources & Hydraulics</summary><div class="module-body"><ul><li>Fluid properties, pressure, continuity, Bernoulli equation, pipe flow, open channels, and hydraulic machines.</li><li>Hydrology, rainfall-runoff, hydrographs, flood estimation, reservoirs, dams, spillways, and irrigation.</li><li>Water distribution, pumps, pipe networks, drainage, rainwater harvesting, and watershed management.</li></ul></div></details>
+        <details class="module"><summary>12. Environmental Engineering</summary><div class="module-body"><ul><li>Water quality, sampling, treatment flow, coagulation, sedimentation, filtration, disinfection, and distribution.</li><li>Wastewater collection, biological treatment, activated sludge, sludge handling, reuse, and effluent standards.</li><li>Solid waste management, air/noise pollution, environmental impact assessment, sustainability, and green buildings.</li></ul></div></details>
+        <details class="module"><summary>13. Estimation, Costing & Project Management</summary><div class="module-body"><ul><li>Quantity takeoff, detailed estimates, rate analysis, BOQ, specifications, valuation, tenders, contracts, and billing.</li><li>Bar bending schedules, material planning, resource loading, productivity, quality assurance, and safety audits.</li><li>Scheduling with bar charts/CPM/PERT, risk, claims, documentation, and site progress reporting.</li></ul></div></details>
+        <details class="module"><summary>14. Practical Projects & Professional Tools</summary><div class="module-body"><ul><li>AutoCAD residential plan, topographic survey, quantity estimate, RCC design package, road alignment, and drainage design.</li><li>Revit/BIM coordination, STAAD-style structural modeling, GIS map, project schedule, BOQ, and site diary.</li><li>Capstone: complete a small building or infrastructure proposal with drawings, calculations, estimates, safety plan, and presentation.</li></ul></div></details>
+      </section>
+    </div></main>
+  </div>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentUser = requireAuth(['STUDENT', 'ADMIN']);
+      if (!currentUser) return;
+      const search = document.getElementById('moduleSearch');
+      const modules = [...document.querySelectorAll('.module')];
+      search.addEventListener('input', () => {
+        const query = search.value.toLowerCase().trim();
+        modules.forEach(module => { module.hidden = query && !module.textContent.toLowerCase().includes(query); });
+      });
+    });
+  </script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+
+

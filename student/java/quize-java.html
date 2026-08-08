@@ -1,0 +1,171 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Quiz - Java Engineer Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#050b18;
+    color:white;
+    min-height:100vh;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    width:100%;
+    height:100%;
+    background: radial-gradient(circle,#d4af37 1px,transparent 1px);
+    background-size:40px 40px;
+    opacity:.15;
+    z-index:-1;
+}
+
+.sidebar{
+    width:260px;
+    height:100vh;
+    position:fixed;
+    background:#081426;
+    padding:25px;
+    border-right:1px solid #d4af37;
+}
+
+.logo{
+    font-size:25px;
+    color:#d4af37;
+    font-weight:bold;
+    margin-bottom:35px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:14px;
+    margin:10px 0;
+    border-radius:10px;
+    transition:.3s;
+}
+
+.sidebar a:hover, .sidebar a.active{
+    background:#d4af37;
+    color:black;
+}
+
+.main{
+    margin-left:260px;
+    padding:30px;
+}
+
+.header h1{
+    color:#d4af37;
+    margin-bottom: 20px;
+}
+
+.quiz-card{
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(15px);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(212,175,55,.4);
+    margin-bottom: 20px;
+}
+
+.quiz-card h3{
+    color: #d4af37;
+    margin-bottom: 15px;
+}
+
+.option{
+    display: block;
+    background: #111d32;
+    padding: 12px 20px;
+    margin: 10px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: .3s;
+}
+
+.option:hover{
+    border-color: #d4af37;
+}
+
+.btn{
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 25px;
+    background: #d4af37;
+    color: black;
+    text-decoration: none;
+    border-radius: 20px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+}
+
+@media(max-width:800px){
+    .sidebar{
+        position:relative;
+        width:100%;
+        height:auto;
+    }
+    .main{
+        margin-left:0;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">â˜• Java Engineer</div>
+    <a href="../dashboard.html"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="core-java.html"><i class="fa fa-book"></i> Core Java</a>
+    <a href="adv-java.html"><i class="fa fa-code"></i> Advanced Java</a>
+    <a href="assignments.html"><i class="fa fa-list-check"></i> Assignments</a>
+    <a href="https://nscompiler-max.github.io/java-quize/" class="active" target="_blank" rel="noopener noreferrer"><i class="fa fa-question"></i> Quiz</a>
+    <a href="projects.html"><i class="fa fa-folder"></i> Projects</a>
+    <a href="interview.html"><i class="fa fa-user-tie"></i> Interview</a>
+    <a href="certificate.html"><i class="fa fa-certificate"></i> Certificate</a>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1>Java Knowledge Assessment</h1>
+    </div>
+
+    <form id="quiz-form">
+        <div class="quiz-card">
+            <h3>1. Which keyword is used to inherit a class in Java?</h3>
+            <label class="option"><input type="radio" name="q1" value="a"> implements</label>
+            <label class="option"><input type="radio" name="q1" value="b"> extends</label>
+            <label class="option"><input type="radio" name="q1" value="c"> inherits</label>
+        </div>
+
+        <div class="quiz-card">
+            <h3>2. What is the size of an int data type in Java?</h3>
+            <label class="option"><input type="radio" name="q2" value="a"> 2 bytes</label>
+            <label class="option"><input type="radio" name="q2" value="b"> 4 bytes</label>
+            <label class="option"><input type="radio" name="q2" value="c"> 8 bytes</label>
+        </div>
+
+        <button type="submit" class="btn">Submit Assessment</button>
+    </form>
+</div>
+
+  <script src=\"../../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

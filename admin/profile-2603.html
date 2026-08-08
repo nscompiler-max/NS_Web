@@ -1,0 +1,374 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NS COMPILER - IT Administrator Workspace</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: rgba(17, 29, 74, 0.75);
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --cyan-accent: #00f0ff;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: var(--bg-deep); color: var(--text-white); font-family: var(--font-family); line-height: 1.5; padding-bottom: 50px; overflow-x: hidden; position: relative; }
+    #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+    
+    /* Top Navigation Entry Animation */
+    .top-nav { position: relative; z-index: 10; background: rgba(10, 17, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-gold); padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 25px rgba(0,0,0,0.5); animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    
+    .brand-container { display: flex; align-items: center; gap: 12px; }
+    .logo-box { width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--border-gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary); }
+    .company-logo { width: 100%; height: 100%; object-fit: cover; }
+    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: 1.5px; }
+    .gold-text { color: var(--gold-primary); text-shadow: 0 0 10px rgba(212, 175, 55, 0.3); }
+    .user-quick { display: flex; align-items: center; gap: 12px; }
+    
+    .main-container { position: relative; z-index: 5; max-width: 1150px; margin: 25px auto; padding: 0 20px; }
+    .grid-2col { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; margin-top: 22px; }
+    .grid-stack { display: flex; flex-direction: column; gap: 22px; }
+    
+    /* Card Entrance Transitions */
+    .card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s ease, box-shadow 0.3s ease; position: relative; opacity: 0; transform: translateY(30px); animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .card:nth-child(1) { animation-delay: 0.2s; }
+    .card:nth-child(2) { animation-delay: 0.4s; }
+    .card:hover { transform: translateY(-5px); border-color: var(--border-gold); box-shadow: 0 12px 35px rgba(212, 175, 55, 0.25); }
+    
+    .card-header { padding: 15px 22px; border-bottom: 1px solid var(--border-subtle); background: rgba(0, 0, 0, 0.25); display: flex; justify-content: space-between; align-items: center; }
+    .card-header h3 { font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .card-body { padding: 22px; }
+    
+    .profile-header-card { border: 1px solid var(--border-gold); background: linear-gradient(145deg, rgba(10,17,40,0.9), rgba(17,29,74,0.95)); animation-delay: 0.1s; }
+    .profile-cover { height: 90px; background: linear-gradient(90deg, #070B19 0%, #111D4A 50%, #002244 100%); border-bottom: 1px solid var(--border-gold); }
+    .profile-details-wrapper { padding: 0 25px 22px 25px; display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: flex-end; margin-top: -45px; }
+    
+    .avatar-container { width: 100px; height: 100px; border-radius: 50%; background-color: var(--bg-secondary); border: 3px solid var(--gold-primary); overflow: hidden; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); display: flex; align-items: center; justify-content: center; position: relative; animation: pulseGlow 3s infinite ease-in-out; }
+    .avatar-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .avatar-container:hover .avatar-img { transform: scale(1.1); }
+    
+    .profile-title-area h2 { font-size: 1.45rem; font-weight: 700; color: var(--text-white); }
+    .verified-icon { color: var(--cyan-accent); font-size: 1rem; margin-left: 5px; animation: bounceIcon 2s infinite ease-in-out; }
+    .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 3px; }
+    
+    /* Animated Typing Effect Container */
+    .typing-effect { border-right: 2px solid var(--gold-primary); white-space: nowrap; overflow: hidden; animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite; display: inline-block; }
+
+    .tag-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag { font-size: 0.75rem; padding: 3px 10px; background: rgba(255, 255, 255, 0.05); border-radius: 20px; color: var(--text-muted); border: 1px solid var(--border-subtle); transition: all 0.3s ease; }
+    .tag:hover { border-color: var(--gold-primary); color: var(--gold-light); transform: translateY(-2px); }
+    .tag-active { background: rgba(0, 240, 255, 0.12); color: var(--cyan-accent); border-color: rgba(0, 240, 255, 0.4); }
+    
+    .profile-actions { display: flex; gap: 12px; }
+    .btn { padding: 9px 18px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: inline-flex; align-items: center; gap: 8px; border: none; text-decoration: none; position: relative; overflow: hidden; }
+    .btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.2); border-radius: 50%; transform: translate(-50%, -50%); transition: width 0.6s, height 0.6s; }
+    .btn:active::after { width: 200px; height: 200px; opacity: 0; transition: 0s; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-primary), #B8860B); color: #000; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3); }
+    .btn-gold:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5); }
+    .btn-outline { background: transparent; color: var(--text-white); border: 1px solid var(--border-gold); }
+    .btn-outline:hover { background: rgba(212, 175, 55, 0.15); transform: translateY(-3px) scale(1.02); }
+    
+    .badge { font-size: 0.72rem; padding: 4px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+    .badge-gold { background: rgba(212, 175, 55, 0.15); color: var(--gold-primary); border: 1px solid var(--border-gold); animation: pulseGlow 2.5s infinite; }
+    .badge-cyan { background: rgba(0, 240, 255, 0.12); color: var(--cyan-accent); border: 1px solid rgba(0, 240, 255, 0.3); }
+    
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .info-item { padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.15); transition: background 0.3s ease, transform 0.3s ease; }
+    .info-item:hover { background: rgba(212, 175, 55, 0.05); transform: translateX(4px); }
+    .info-item label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 3px; }
+    .info-item p { font-size: 0.92rem; color: var(--text-white); font-weight: 600; }
+    
+    .project-card-item { padding: 12px 14px; margin-bottom: 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-subtle); transition: all 0.3s ease; }
+    .project-card-item:hover { border-color: var(--cyan-accent); transform: translateX(5px); background: rgba(0, 240, 255, 0.03); }
+    .project-title { font-size: 0.95rem; font-weight: 700; color: var(--gold-light); display: flex; justify-content: space-between; align-items: center; }
+    .project-desc { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+    
+    .stat-meter-group { display: flex; flex-direction: column; gap: 14px; }
+    .meter-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px; }
+    .meter-bar-bg { height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; }
+    .meter-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--gold-primary), var(--cyan-accent)); width: 0%; transition: width 1.2s cubic-bezier(0.1, 1, 0.3, 1); }
+    
+    .timeline { list-style: none; position: relative; padding-left: 20px; }
+    .timeline::before { content: ''; position: absolute; left: 5px; top: 5px; bottom: 5px; width: 2px; background: var(--border-gold); }
+    .timeline-item { position: relative; margin-bottom: 15px; opacity: 0; animation: fadeInRight 0.6s ease forwards; }
+    .timeline-item:nth-child(1) { animation-delay: 0.3s; }
+    .timeline-item:nth-child(2) { animation-delay: 0.4s; }
+    .timeline-item:nth-child(3) { animation-delay: 0.5s; }
+    .timeline-item:nth-child(4) { animation-delay: 0.6s; }
+    .timeline-item::before { content: ''; position: absolute; left: -20px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold-primary); box-shadow: 0 0 8px var(--gold-primary); }
+    .timeline-title { font-size: 0.88rem; font-weight: 700; color: var(--text-white); }
+    .timeline-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .staff-section { margin-top: 22px; }
+    .staff-section-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .staff-section-header h3 { color: var(--gold-light); }
+    .staff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .staff-card { padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; background: rgba(0,0,0,.18); min-width: 0; }
+    .staff-card h4 { color: var(--text-white); margin-bottom: 4px; }
+    .staff-card p { color: var(--text-muted); font-size: .82rem; margin-bottom: 12px; }
+    .staff-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .staff-card-actions .btn { padding: 7px 10px; font-size: .75rem; }
+    .staff-role-group { margin-bottom: 22px; }
+    .staff-role-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--gold-primary); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+
+    /* Custom Keyframe Animations */
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeInUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeInRight {
+      from { transform: translateX(-15px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.3); }
+      50% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.7); }
+    }
+    @keyframes bounceIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    @keyframes blink-caret {
+      from, to { border-color: transparent; }
+      50% { border-color: var(--gold-primary); }
+    }
+
+    @media (max-width: 850px) { 
+      .grid-2col { grid-template-columns: 1fr; } 
+      .profile-details-wrapper { grid-template-columns: 1fr; justify-items: center; text-align: center; margin-top: -45px; } 
+      .profile-actions { width: 100%; justify-content: center; } 
+      .info-grid { grid-template-columns: 1fr; } 
+      .typing-effect { white-space: normal; border: none; animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header class="top-nav">
+    <div class="brand-container">
+      <div class="logo-box">
+        <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS" class="company-logo">
+      </div>
+      <span class="brand"><span class="gold-text">NS</span> COMPILER</span>
+    </div>
+    <div class="user-quick">
+      <span class="badge badge-cyan"><i class="fa-solid fa-server"></i> AWS Infrastructure</span>
+      <span class="badge badge-gold">ID: 2603</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="card profile-header-card">
+      <div class="profile-cover"></div>
+      <div class="profile-details-wrapper">
+        <div class="avatar-container">
+          <img src="https://www.image2url.com/r2/default/images/1785549538435-bd76674c-fb64-48f5-a2e7-67611aee9b9a.png" alt="Naruboina Satish Kumar" class="avatar-img">
+        </div>
+        <div class="profile-title-area">
+          <h2>Naruboina Satish Kumar <i class="fa-solid fa-shield-check verified-icon" title="Verified IT Admin"></i></h2>
+          <p class="subtitle">IT Administrator | <span class="gold-text typing-effect">Cloud & Cyber Security Specialist</span></p>
+          <div class="tag-group">
+            <span class="tag">EMP ID: NS-ADM-2603</span>
+            <span class="tag">Infrastructure Dept</span>
+            <span class="tag tag-active"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle;"></i> Admin Online</span>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <a class="btn btn-outline" href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+          <a class="btn btn-gold" href="users.html"><i class="fa-solid fa-users"></i> Manage Users</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2col">
+      <div class="grid-stack">
+        <section class="card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-network-wired gold-text"></i> System Administrator Profile</h3>
+            <span class="badge badge-gold">Verified</span>
+          </div>
+          <div class="card-body">
+            <div class="info-grid">
+              <div class="info-item"><label>Direct Contact</label><p>+91 90141 74623</p></div>
+              <div class="info-item"><label>Admin Email</label><p>nsxs09@gmail.com</p></div>
+              <div class="info-item"><label>Cloud Stack</label><p>AWS (EC2, Instance Hosting)</p></div>
+              <div class="info-item"><label>Security Domain</label><p>Cyber Security Fundamentals</p></div>
+              <div class="info-item"><label>Database Admin</label><p>MySQL, Data Visualization</p></div>
+              <div class="info-item"><label>Education Degree</label><p>B.Tech (AI & DS) | 80.77%</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h3><i class="fa-solid fa-microchip gold-text"></i> Infrastructure & Security Projects</h3></div>
+          <div class="card-body">
+            <div class="project-card-item"><div class="project-title"><span>Anomaly System Analyser</span><span class="badge badge-cyan">Cyber Security</span></div><p class="project-desc">Python-based security platform merging cybersecurity with analytics.</p></div>
+            <div class="project-card-item"><div class="project-title"><span>Tech Startup Web Hosting & AWS EC2</span><span class="badge badge-gold">Cloud Ops</span></div><p class="project-desc">Configured and managed AWS EC2 instances for scalable applications.</p></div>
+            <div class="project-card-item"><div class="project-title"><span>Real-Time Air Quality Dashboard</span><span class="badge badge-cyan">Data Analytics</span></div><p class="project-desc">Developed an interactive dashboard to visualize global AQI trends.</p></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid-stack">
+        <section class="card">
+          <div class="card-header"><h3><i class="fa-solid fa-gauge-high gold-text"></i> System Health & Metrics</h3></div>
+          <div class="card-body">
+            <div class="stat-meter-group">
+              <div>
+                <div class="meter-label"><span>AWS EC2 Instance Load</span><span id="cpu-val" class="gold-text">28%</span></div>
+                <div class="meter-bar-bg"><div class="meter-bar-fill" id="cpu-fill" style="width: 28%;"></div></div>
+              </div>
+              <div>
+                <div class="meter-label"><span>Database Query Performance</span><span class="gold-text">99.4%</span></div>
+                <div class="meter-bar-bg"><div class="meter-bar-fill" style="width: 99.4%;"></div></div>
+              </div>
+              <div>
+                <div class="meter-label"><span>Cyber Threat Firewall Level</span><span class="gold-text">Active (100%)</span></div>
+                <div class="meter-bar-bg"><div class="meter-bar-fill" style="width: 100%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h3><i class="fa-solid fa-user-shield gold-text"></i> Internship Experience</h3></div>
+          <div class="card-body">
+            <ul class="timeline">
+              <li class="timeline-item"><div class="timeline-title">Cyber Security Intern</div><div class="timeline-sub">CDST Informatics Pvt Ltd</div></li>
+              <li class="timeline-item"><div class="timeline-title">Web Development & Power BI Intern</div><div class="timeline-sub">Cognifyz Technologies</div></li>
+              <li class="timeline-item"><div class="timeline-title">Data Analytics Intern</div><div class="timeline-sub">SmartBridge (APSCHE)</div></li>
+              <li class="timeline-item"><div class="timeline-title">Full Stack Web Development Intern</div><div class="timeline-sub">Tap Academy</div></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card staff-section">
+      <div class="card-header staff-section-header">
+        <h3><i class="fa-solid fa-address-book gold-text"></i> Staff Profiles</h3>
+        <a class="btn btn-gold" href="employees.html"><i class="fa-solid fa-pen-to-square"></i> Manage Staff</a>
+      </div>
+      <div class="card-body">
+        <div class="staff-grid" id="staffProfileGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const currentUser = requireAuth(['ADMIN']);
+      if (!currentUser) return;
+      const profileMap = {
+        'NS-2601': 'profile-2601.html',
+        'NS-2609': 'profile-2609.html',
+        'NS-2611': 'profile-2611.html'
+      };
+      const managerProfileMap = {
+        'NS-2604': '../manager/profile-2604.html',
+        'NS-2607': '../manager/profile-2607.html'
+      };
+      const adminProfileMap = {
+        'NS-2603': 'profile-2603.html',
+        'NS-2605': 'profile-2605.html'
+      };
+      const profileGrid = document.getElementById('staffProfileGrid');
+      const staff = typeof getAssignableDirectory === 'function' ? getAssignableDirectory() : [];
+      const roleOrder = ['ADMIN', 'MANAGER', 'EMPLOYEE', 'TEAM_LEAD', 'HR', 'TRAINER'];
+      profileGrid.innerHTML = roleOrder.map(role => {
+        const members = staff.filter(member => member.role === role);
+        if (!members.length) return '';
+        return `<section class="staff-role-group"><h4 class="staff-role-title"><i class="fa-solid fa-users"></i> ${role.replace('_', ' ')}</h4><div class="staff-grid">${members.map(member => `
+          <article class="staff-card">
+            <h4>${member.name}</h4>
+            <p>${member.userId} | ${member.status}</p>
+            <div class="staff-card-actions">
+              <a class="btn btn-outline" href="${adminProfileMap[member.userId] || managerProfileMap[member.userId] || `../employee/${profileMap[member.userId] || 'profile.html'}`}" ><i class="fa-solid fa-eye"></i> View Profile</a>
+              <a class="btn btn-gold" href="employees.html?uid=${encodeURIComponent(member.userId)}"><i class="fa-solid fa-pen"></i> Edit</a>
+            </div>
+          </article>`).join('')}</div></section>`;
+      }).join('');
+
+      // 1. Optimized Retina Canvas Particle Engine
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.scale(dpr, dpr);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * window.innerWidth;
+          this.y = Math.random() * window.innerHeight;
+          this.size = Math.random() * 1.8 + 0.4;
+          this.speedX = (Math.random() - 0.5) * 0.4;
+          this.speedY = (Math.random() - 0.5) * 0.4;
+          this.opacity = Math.random() * 0.4 + 0.1;
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > window.innerWidth || this.y < 0 || this.y > window.innerHeight) {
+            this.reset();
+          }
+        }
+        draw() {
+          ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < 35; i++) particles.push(new Particle());
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateCanvas);
+      }
+      animateCanvas();
+
+      // 2. Animated Real-time Telemetry Load Simulator Loop
+      setInterval(() => {
+        const cpuVal = document.getElementById('cpu-val');
+        const cpuFill = document.getElementById('cpu-fill');
+        const randomLoad = Math.floor(Math.random() * 14) + 22;
+        if (cpuVal && cpuFill) {
+          cpuVal.textContent = randomLoad + '%';
+          cpuFill.style.width = randomLoad + '%';
+        }
+      }, 4000);
+    });
+  </script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

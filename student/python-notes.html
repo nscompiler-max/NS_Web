@@ -1,0 +1,560 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NS COMPILER - Python Notes</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(212, 175, 55, 0.22);
+      --card-border-hover: rgba(212, 175, 55, 0.85);
+      --gold-glow: rgba(212, 175, 55, 0.18);
+      --gold: #f3c649;
+      --gold-light: #fef08a;
+      --cyan: #38bdf8;
+      --green: #4ade80;
+      --code-bg: #030712;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+
+    .notes-header {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 30px;
+    }
+
+    .notes-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .notes-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1.1;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(243, 198, 73, 0.3);
+    }
+
+    .notes-title span {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 14px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      outline: none;
+      font-size: 0.98rem;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px var(--gold-glow);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 26px;
+    }
+
+    .notes-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .notes-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .notes-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: var(--card-border-hover);
+      box-shadow: 0 20px 40px -15px var(--gold-glow), 0 0 25px rgba(212, 175, 55, 0.2);
+    }
+
+    .notes-card:hover::before {
+      opacity: 1;
+    }
+
+    .notes-card .head {
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(255, 255, 255, 0.02);
+      transition: background 0.3s ease;
+    }
+
+    .notes-card .head:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .notes-card .head-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notes-card .head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: -0.01em;
+    }
+
+    .badge-wrapper {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-python { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-web { background: rgba(74, 222, 128, 0.15); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.3); }
+    .tag-core { background: rgba(243, 198, 73, 0.15); color: var(--gold); border: 1px solid rgba(243, 198, 73, 0.3); }
+
+    .toggle-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1.2rem;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+    }
+
+    .notes-card.open .toggle-icon {
+      transform: rotate(180deg);
+      background: var(--gold);
+      color: #000;
+    }
+
+    .notes-card .body {
+      display: none;
+      padding: 0 26px 26px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .notes-card.open .body {
+      display: block;
+    }
+
+    .notes-card .body h3 {
+      color: var(--gold);
+      margin: 20px 0 10px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .notes-card .body ul {
+      padding-left: 20px;
+      margin: 0 0 16px;
+    }
+
+    .notes-card .body ul li {
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .code-wrapper {
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .notes-card .body pre {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-family: 'Fira Code', Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+      margin: 0;
+    }
+
+    .notes-card .body code {
+      color: var(--cyan);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 850px) {
+      .notes-title { flex-direction: column; align-items: flex-start; }
+      .search-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS COMPILER Logo">
+      <h2>NS</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="courses.html">My Courses</a></li>
+      <li><a href="roadmaps.html">Roadmaps</a></li>
+      <li><a href="practice.html">Practice</a></li>
+      <li><a class="active" href="python-notes.html">Python Notes</a></li>
+      <li><a href="java-notes.html">Java Notes</a></li>
+      <li><a href="compiler.html">NS COMPILER</a></li>
+      <li><a href="ns-ai.html">NS AI</a></li>
+      <li><a href="assessments.html">Assessments</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="../login.html" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="notes-header">
+      <div class="notes-title">
+        <div>
+          <h1>Python Curriculum</h1>
+          <span>Structured Python concepts from fundamentals to web development.</span>
+        </div>
+        <div class="search-box">
+          <input id="search" type="text" placeholder="Search Python topic (e.g., OOP, Flask, List)..." oninput="filterCards()">
+        </div>
+      </div>
+    </div>
+
+    <div class="notes-grid" id="notesGrid">
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>1. Python Basics & Syntax</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">Basics</span>
+              <span class="tag tag-python">Python</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Python uses clean indentation-based syntax and is known for readability and beginner-friendly development.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>name = "NS Compiler"
+age = 20
+print(f"Hello {name}, age is {age}")</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>2. Variables, Data Types & Type Hinting</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">Data Types</span>
+              <span class="tag tag-python">Python 3</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Python supports dynamic typing and modern type hints for better code clarity and tooling support.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>from typing import List
+
+name: str = "Alex"
+score: int = 98
+is_active: bool = True
+marks: List[int] = [90, 85, 88]</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>3. Lists, Tuples, Sets & Dictionaries</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">Collections</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Python provides built-in collection types that make data handling easy and expressive.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>numbers = [1, 2, 3, 4]
+fruits = ("apple", "banana")
+unique = {1, 2, 2, 3}
+student = {"name": "Riya", "age": 21}</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>4. Functions & Lambda Expressions</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">Functions</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Functions allow you to reuse code blocks and structure programs into smaller, maintainable parts.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>def add(a, b):
+    return a + b
+
+print(add(2, 3))
+
+square = lambda x: x * x
+print(square(5))</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>5. OOP in Python</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">OOP</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Python supports classes, inheritance, encapsulation, and polymorphism with a simple object model.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "sound"
+
+class Dog(Animal):
+    def speak(self):
+        return "bark"</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>6. Error Handling</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">Exceptions</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Use try/except/finally blocks to handle runtime errors gracefully.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>try:
+    x = 10 / 0
+except ZeroDivisionError:
+    print("Cannot divide by zero")
+finally:
+    print("Execution completed")</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>7. File Handling</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-core">I/O</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Python makes reading and writing files simple with context managers.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>with open("data.txt", "w") as f:
+    f.write("Hello Python")
+
+with open("data.txt", "r") as f:
+    print(f.read())</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="notes-card">
+        <div class="head" onclick="toggleCard(this)">
+          <div class="head-content">
+            <h2>8. Flask & Web Development</h2>
+            <div class="badge-wrapper">
+              <span class="tag tag-web">Flask</span>
+              <span class="tag tag-python">Web</span>
+            </div>
+          </div>
+          <div class="toggle-icon">+</div>
+        </div>
+        <div class="body">
+          <h3>Definition</h3>
+          <p>Flask is a lightweight Python framework for building web apps and APIs quickly.</p>
+          <h3>Example</h3>
+          <div class="code-wrapper">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre><code>from flask import Flask
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello, Flask!"
+
+if __name__ == '__main__':
+    app.run(debug=True)</code></pre>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+  function toggleCard(element) {
+    const card = element.closest('.notes-card');
+    const isOpen = card.classList.toggle('open');
+    const icon = card.querySelector('.toggle-icon');
+    if (icon) {
+      icon.textContent = isOpen ? 'âˆ’' : '+';
+    }
+  }
+
+  function filterCards() {
+    const query = document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('.notes-card').forEach(card => {
+      const title = card.querySelector('.head h2').textContent.toLowerCase();
+      const content = card.querySelector('.body').textContent.toLowerCase();
+      const visible = title.includes(query) || content.includes(query);
+      card.style.display = visible ? 'block' : 'none';
+    });
+  }
+
+  function copyCode(button) {
+    const code = button.nextElementSibling.innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      button.textContent = 'Copied!';
+      setTimeout(() => button.textContent = 'Copy', 2000);
+    });
+  }
+</script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,507 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Progress | NS COMPILER Manager Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-secondary: #0A1128;
+      --card-bg: rgba(17, 29, 74, 0.75);
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --cyan-accent: #00f0ff;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-white) !important;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Animated Glassmorphism Sidebar */
+    .sidebar {
+      background: rgba(10, 17, 40, 0.9) !important;
+      backdrop-filter: blur(15px);
+      border-right: 1px solid var(--border-gold) !important;
+      box-shadow: 5px 0 30px rgba(0, 0, 0, 0.5);
+      animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 10;
+      width: 260px;
+    }
+
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar .brand img {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .sidebar .brand img:hover { transform: scale(1.1) rotate(6deg); }
+
+    .sidebar .brand h2 {
+      color: var(--gold-primary);
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+    }
+
+    .sidebar ul { list-style: none; padding: 20px 10px; margin: 0; }
+    .sidebar ul li { margin-bottom: 8px; }
+
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid transparent;
+    }
+
+    .sidebar ul li a:hover, .sidebar ul li a.active {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+      transform: translateX(6px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Main Content Area */
+    .content {
+      flex: 1;
+      padding: 40px;
+      animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      margin-bottom: 8px;
+      text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .content > p {
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      font-size: 1.05rem;
+    }
+
+    /* Flex & Grid Layout Wrapper */
+    .progress-flex-container {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    /* Advanced Interactive Cards with Hover & Glow */
+    .dashboard-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 14px;
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+      transition: left 0.7s ease;
+      pointer-events: none;
+    }
+
+    .dashboard-card:hover::before { left: 100%; }
+
+    .dashboard-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--border-gold) !important;
+      box-shadow: 0 18px 45px rgba(212, 175, 55, 0.3);
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+
+    .dashboard-card:hover h3 { color: var(--gold-primary); }
+
+    .dashboard-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    /* Form Controls & Stats */
+    .form-group {
+      margin-top: 12px;
+    }
+    .form-group label {
+      font-size: 0.75rem;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(5, 8, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-white);
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--cyan-accent);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+    .btn-action {
+      margin-top: 15px;
+      background: linear-gradient(135deg, var(--gold-primary), #B8860B);
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+      filter: brightness(1.1);
+    }
+
+    /* Live Analytics Header Bar */
+    .backend-live-panel {
+      background: rgba(10, 17, 40, 0.85);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 22px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .metric-group {
+      display: flex;
+      gap: 30px;
+    }
+
+    .metric-box h4 {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .metric-box span {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--cyan-accent);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--gold-primary);
+      font-weight: 600;
+      background: rgba(212, 175, 55, 0.1);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .sync-status i {
+      animation: fa-spin 2s linear infinite;
+    }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .backend-live-panel { flex-direction: column; gap: 15px; align-items: flex-start; }
+      .metric-group { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="layout">
+
+  <!-- Animated Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>Manager</h2>
+    </div>
+    <ul>
+      <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a></li>
+      <li><a class="active" href="team.html"><i class="fa-solid fa-users"></i> <span>Team Progress</span></a></li>
+      <li><a href="approvals.html"><i class="fa-solid fa-circle-check"></i> <span>Approvals</span></a></li>
+      <li><a href="profile.html"><i class="fa-solid fa-user-gear"></i> <span>Profile</span></a></li>
+      <li><a href="settings.html"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+      <li><a href="../login.html" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Content Workspace -->
+  <main class="content">
+    <div class="progress-flex-container">
+      <div>
+        <h2>Team Progress</h2>
+        <p>Review completed learning modules and identify areas where your team can improve.</p>
+      </div>
+
+      <!-- Live Analytics Summary Panel -->
+      <div class="backend-live-panel">
+        <div class="metric-group">
+          <div class="metric-box">
+            <h4>Active Trainees</h4>
+            <span style="color: #10B981;">28</span>
+          </div>
+          <div class="metric-box">
+            <h4>Avg Module Completion</h4>
+            <span>89.4%</span>
+          </div>
+          <div class="metric-box">
+            <h4>Cohort Score</h4>
+            <span id="cohort-score">94.2%</span>
+          </div>
+        </div>
+        <div class="sync-status">
+          <i class="fa-solid fa-rotate"></i> Metrics Synced
+        </div>
+      </div>
+
+      <section class="dashboard-card" style="margin-bottom:25px;">
+        <h3>Live Task Progress <i class="fa-solid fa-list-check" style="color:var(--gold-primary);"></i></h3>
+        <div id="liveTaskProgress"><p>No assigned tasks yet.</p></div>
+      </section>
+
+      <!-- Grid Cards Container -->
+      <section class="dashboard-grid">
+        <div class="dashboard-card" onclick="triggerProgressAction('readiness')">
+          <h3>Skill Readiness <i class="fa-solid fa-chart-line" style="color: var(--gold-primary);"></i></h3>
+          <p>See how each team member is progressing through required courses.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Filter Cohort Track</label>
+            <select class="form-control" id="readinessTrack">
+              <option value="all">All Tracks Overview</option>
+              <option value="python">Python & Algorithms</option>
+              <option value="fullstack">Full-Stack Architecture</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerProgressAction('readiness-view')"><i class="fa-solid fa-eye"></i> View Matrix</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerProgressAction('scores')">
+          <h3>Assessment Scores <i class="fa-solid fa-award" style="color: var(--cyan-accent);"></i></h3>
+          <p>Compare scores across training cohorts and evaluation timelines.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Evaluation Phase</label>
+            <select class="form-control" id="evalPhase">
+              <option value="q2">Q2 Final Evaluations</option>
+              <option value="midterm">Midterm Skill Check</option>
+              <option value="diagnostic">Initial Diagnostic</option>
+            </select>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerProgressAction('scores-export')"><i class="fa-solid fa-download"></i> Export Analytics</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerProgressAction('workshops')">
+          <h3>Upcoming Workshops <i class="fa-solid fa-calendar-days" style="color: var(--gold-primary);"></i></h3>
+          <p>Plan learning sessions and certification prep for the team.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Next Scheduled Topic</label>
+            <input type="text" class="form-control" value="Advanced API Security & JWT" readonly>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerProgressAction('workshop-schedule')"><i class="fa-solid fa-calendar-plus"></i> Schedule Session</button>
+        </div>
+
+        <div class="dashboard-card" onclick="triggerProgressAction('feedback')">
+          <h3>Team Feedback <i class="fa-solid fa-comments" style="color: var(--cyan-accent);"></i></h3>
+          <p>Collect and act on training suggestions from your team.</p>
+          <div class="form-group" onclick="event.stopPropagation()">
+            <label>Feedback Sentiment</label>
+            <input type="text" class="form-control" value="Highly Positive (4.8/5.0)" readonly>
+          </div>
+          <button class="btn-action" onclick="event.stopPropagation(); triggerProgressAction('feedback-review')"><i class="fa-solid fa-folder-open"></i> Review Submissions</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  // Canvas particle background integration (Gold/Navy Theme)
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.6;
+      this.speedY = (Math.random() - 0.5) * 0.6;
+      this.opacity = Math.random() * 0.4 + 0.2;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+    }
+    draw() {
+      ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 30; i++) particles.push(new Particle());
+
+  function animateCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateCanvas);
+  }
+  animateCanvas();
+
+  function getTaskStatusClass(status) {
+    return status === 'COMPLETED' ? 'status-complete' : status === 'IN_PROGRESS' ? 'status-progress' : 'status-pending';
+  }
+
+  function renderLiveTaskProgress() {
+    const taskBoard = document.getElementById('liveTaskProgress');
+    const tasks = typeof getAssignedTasks === 'function' ? getAssignedTasks() : [];
+    const completed = tasks.filter(task => task.status === 'COMPLETED').length;
+    const active = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+    const activeTrainees = document.querySelector('.metric-group .metric-box span');
+    const completion = document.querySelectorAll('.metric-group .metric-box span')[1];
+    if (activeTrainees) activeTrainees.textContent = new Set(tasks.map(task => task.assignedTo)).size;
+    if (completion) completion.textContent = `${active}%`;
+    taskBoard.innerHTML = tasks.length ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:8px;">Task</th><th style="text-align:left;padding:8px;">Assigned UID</th><th style="text-align:left;padding:8px;">Status</th></tr></thead><tbody>${tasks.map(task => `<tr><td style="padding:8px;border-top:1px solid rgba(255,255,255,.1);">${task.title}</td><td style="padding:8px;border-top:1px solid rgba(255,255,255,.1);">${task.assignedTo}</td><td style="padding:8px;border-top:1px solid rgba(255,255,255,.1);"><span class="status-pill ${getTaskStatusClass(task.status)}">${task.status.replace('_',' ')}</span></td></tr>`).join('')}</tbody></table></div>` : '<p>No assigned tasks yet.</p>';
+  }
+
+  // Keep the cohort score tied to persisted task progress.
+  function updateCohortMetrics() {
+    renderLiveTaskProgress();
+    const scoreEl = document.getElementById('cohort-score');
+    const tasks = typeof getAssignedTasks === 'function' ? getAssignedTasks() : [];
+    const completed = tasks.filter(task => task.status === 'COMPLETED').length;
+    if (scoreEl) scoreEl.textContent = `${tasks.length ? Math.round((completed / tasks.length) * 100) : 0}%`;
+  }
+
+  setInterval(updateCohortMetrics, 5000);
+  renderLiveTaskProgress();
+
+  // Action Dispatch Handler for Team Progress Modules
+  function triggerProgressAction(actionType) {
+    console.log(`Executing team progress action for module: ${actionType}`);
+    renderLiveTaskProgress();
+  }
+</script>
+
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

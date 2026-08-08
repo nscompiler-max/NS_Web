@@ -1,0 +1,365 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NS COMPILER - Advanced Java Mastery | Java Engineer Dashboard</title>
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(212, 175, 55, 0.22);
+      --card-border-hover: rgba(212, 175, 55, 0.85);
+      --gold-glow: rgba(212, 175, 55, 0.18);
+      --gold: #f3c649;
+      --gold-light: #fef08a;
+      --cyan: #38bdf8;
+      --green: #4ade80;
+      --purple: #c084fc;
+      --code-bg: #030712;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+
+    .notes-header {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 30px;
+    }
+
+    .notes-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .notes-title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(243, 198, 73, 0.3);
+    }
+
+    .notes-title span {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .breadcrumb {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .breadcrumb a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      max-width: 420px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .notes-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .notes-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-border-hover);
+      box-shadow: 0 15px 35px -10px var(--gold-glow);
+    }
+
+    .notes-card .head {
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .notes-card .head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .tag-jdbc { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-hib { background: rgba(192, 132, 252, 0.15); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+    .tag-spring { background: rgba(74, 222, 128, 0.15); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.3); }
+
+    .toggle-icon {
+      color: var(--gold);
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    .notes-card .body {
+      display: none;
+      padding: 0 24px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .notes-card.open .body {
+      display: block;
+    }
+
+    .notes-card .body h3 {
+      color: var(--gold);
+      font-size: 0.82rem;
+      margin: 16px 0 6px;
+      text-transform: uppercase;
+    }
+
+    .notes-card .body ul {
+      padding-left: 18px;
+      margin: 0 0 12px;
+    }
+
+    .notes-card .body ul li {
+      margin-bottom: 4px;
+      line-height: 1.4;
+      font-size: 0.9rem;
+    }
+
+    .notes-card .body pre {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+      <h2>NS</h2>
+    </div>
+    <ul>
+      <li><a href="../dashboard.html">Dashboard</a></li>
+      <li><a href="../courses.html">My Courses</a></li>
+      <li><a class="active" href="adv-java.html">Advanced Java</a></li>
+      <li><a href="../compiler.html">NS COMPILER</a></li>
+      <li><a href="../ns-ai.html">NS AI</a></li>
+      <li><a href="../profile.html">Profile</a></li>
+      <li><a href="../login.html" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="notes-header">
+      <div class="breadcrumb">
+        <a href="../dashboard.html">Home</a> &gt; <a href="../courses.html">Java Curriculum</a> &gt; <span>Advanced Java, JDBC, Hibernate & Spring Module</span>
+      </div>
+      <div class="notes-title">
+        <div>
+          <h1>Advanced Java Engineer Mastery</h1>
+          <span>NS COMPILER advanced Java track for enterprise connectivity, ORM, and Spring development.</span>
+        </div>
+        <div class="search-box">
+          <input id="search" type="text" placeholder="Search among 37 advanced concepts..." oninput="filterCards()">
+        </div>
+      </div>
+    </div>
+
+    <div class="notes-grid" id="notesGrid">
+
+      <!-- JDBC SECTION (Cards 1 to 10) -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>1. JDBC Introduction & Architecture</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Java API for interacting with relational databases.</p><ul><li>Driver Manager</li><li>Connection Interface</li><li>Statement Interfaces</li></ul><pre><code>Class.forName("com.mysql.cj.jdbc.Driver");</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>2. JDBC Drivers (Types 1-4)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Translators bridging Java calls to native database protocols.</p><ul><li>Type 4: Native Protocol (Thin Driver) - Most used.</li></ul><pre><code>String url = "jdbc:mysql://localhost:3306/db";</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>3. Establishing Database Connections</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Opening session pipes to database servers.</p><ul><li>DriverManager.getConnection()</li></ul><pre><code>Connection conn = DriverManager.getConnection(url, user, pass);</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>4. Statement Interface</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Executing static SQL statements against databases.</p><ul><li>Vulnerable to SQL Injection.</li></ul><pre><code>Statement stmt = conn.createStatement();
+stmt.executeUpdate("INSERT INTO emp VALUES(1, 'NS')");</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>5. PreparedStatement Interface</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Precompiled parameter-bound execution statements.</p><ul><li>Prevents SQL injection & caches query execution plans.</li></ul><pre><code>PreparedStatement ps = conn.prepareStatement("SELECT * FROM users WHERE id=?");
+ps.setInt(1, 101);</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>6. CallableStatement Interface</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Invoking database stored procedures and functions.</p><ul><li>Supports IN, OUT, and INOUT parameters.</li></ul><pre><code>CallableStatement cs = conn.prepareCall("{call getEmp(?, ?)}");</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>7. ResultSet & Metadata Handling</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Tabular data cursor and schema introspection containers.</p><ul><li>ResultSetMetaData & DatabaseMetaData</li></ul><pre><code>ResultSet rs = ps.executeQuery();
+while(rs.next()) { System.out.println(rs.getString(1)); }</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>8. Transaction Management in JDBC</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Controlling ACID properties manually via connection flags.</p><ul><li>`setAutoCommit(false)`, `commit()`, `rollback()`</li></ul><pre><code>conn.setAutoCommit(false);
+// execute queries...
+conn.commit();</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>9. Batch Processing</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Grouping multiple SQL operations into a single network batch send.</p><ul><li>`addBatch()` and `executeBatch()`</li></ul><pre><code>ps.addBatch();
+int[] counts = ps.executeBatch();</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>10. Connection Pooling Concepts</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-jdbc">JDBC</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Caching open database connections to avoid expensive connection creation overhead.</p><ul><li>HikariCP integration standards</li></ul><pre><code>// Managed connection pools in modern frameworks</code></pre></div></article>
+
+      <!-- HIBERNATE / ORM SECTION (Cards 11 to 22) -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>11. Hibernate Architecture & ORM Concepts</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Object Relational Mapping framework mapping classes to tables.</p><ul><li>Configuration, SessionFactory, Session</li></ul><pre><code>SessionFactory sf = new Configuration().configure().buildSessionFactory();</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>12. Entity Lifecycle & States</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Transient, Persistent (Managed), and Detached entity states.</p><ul><li>Session tracking mechanics</li></ul><pre><code>Session session = sf.openSession();
+User u = session.get(User.class, 1); // Persistent state</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>13. JPA Annotations & Mapping</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Standard annotations mapping entities to relational schemas.</p><ul><li>`@Entity`, `@Table`, `@Id`, `@Column`</li></ul><pre><code>@Entity @Table(name="students")
+public class Student { @Id private Long id; }</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>14. Primary Key Generation Strategies</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Strategies for auto-generating surrogate keys.</p><ul><li>AUTO, IDENTITY, SEQUENCE, TABLE</li></ul><pre><code>@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>15. One-to-One Association Mapping</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Mapping 1:1 table relationships using `@OneToOne`.</p><ul><li>Join columns and cascading</li></ul><pre><code>@OneToOne @JoinColumn(name="profile_id")
+private Profile profile;</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>16. One-to-Many & Many-to-One Mapping</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Bidirectional or unidirectional parent-child entity bindings.</p><ul><li>`@OneToMany` and `@ManyToOne`</li></ul><pre><code>@ManyToOne
+@JoinColumn(name="dept_id")
+private Department department;</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>17. Many-to-Many Association Mapping</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Linking entities across join association tables.</p><ul><li>`@ManyToMany` and `@JoinTable`</li></ul><pre><code>@ManyToMany
+@JoinTable(name="student_course")
+private List&lt;Course&gt; courses;</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>18. Hibernate Inheritance Mapping Strategies</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Mapping object inheritance trees to relational databases.</p><ul><li>Single Table, Joined, Table per Class</li></ul><pre><code>@Inheritance(strategy = InheritanceType.SINGLE_TABLE)</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>19. HQL (Hibernate Query Language)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Object-oriented query language independent of database dialects.</p><ul><li>Querying entity classes instead of table names</li></ul><pre><code>Query q = session.createQuery("FROM Student s WHERE s.name = :name");</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>20. Criteria API</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Type-safe programmatic query building criteria.</p><ul><li>CriteriaBuilder & CriteriaQuery</li></ul><pre><code>CriteriaBuilder cb = session.getCriteriaBuilder();
+CriteriaQuery&lt;Student&gt; cq = cb.createQuery(Student.class);</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>21. Caching Mechanisms (L1 & L2 Cache)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Performance optimization storing retrieved entities in memory.</p><ul><li>Level 1 (Session cache - mandatory)</li><li>Level 2 (SessionFactory cache - optional/EhCache)</li></ul><pre><code>@Cacheable @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>22. Fetch Types (Eager vs Lazy Loading)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-hib">Hibernate</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Controlling when associated entity data is loaded from the database.</p><ul><li>`FetchType.LAZY` (on-demand) vs `FetchType.EAGER` (immediate)</li></ul><pre><code>@OneToMany(mappedBy = "dept", fetch = FetchType.LAZY)</code></pre></div></article>
+
+      <!-- SPRING & SPRING BOOT SECTION (Cards 23 to 37) -->
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>23. Spring Framework & IoC Container</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Inversion of Control container managing bean lifecycles.</p><ul><li>BeanFactory and ApplicationContext</li></ul><pre><code>ApplicationContext context = new ClassPathXmlApplicationContext("spring.xml");</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>24. Dependency Injection (DI)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Injecting dependent object collaborators automatically.</p><ul><li>Constructor injection, Setter injection, Field injection</li></ul><pre><code>@Autowired
+private UserService userService;</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>25. Spring Bean Scopes & Lifecycle</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Containing instance lifecycle scope and creation rules.</p><ul><li>Singleton, Prototype, Request, Session</li></ul><pre><code>@Scope("prototype") @Component
+public class PrototypeBean {}</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>26. Spring Java-Based Configuration</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Configuring beans using Java classes and annotations instead of XML.</p><ul><li>`@Configuration`, `@Bean`</li></ul><pre><code>@Configuration
+public class AppConfig {
+    @Bean public DataSource dataSource() { return new HikariDataSource(); }
+}</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>27. Spring Boot Auto-Configuration</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Convention-over-configuration automatic bean wiring.</p><ul><li>`@SpringBootApplication`, `@EnableAutoConfiguration`</li></ul><pre><code>@SpringBootApplication
+public class Application { public static void main(String[] args) { SpringApplication.run(Application.class, args); } }</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>28. Spring MVC & REST Controllers</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Building HTTP RESTful web endpoints and handling requests.</p><ul><li>`@RestController`, `@GetMapping`, `@PostMapping`, `@RequestBody`</li></ul><pre><code>@RestController @RequestMapping("/api")
+public class MyController {
+    @GetMapping("/hello") public String getHello() { return "NS Compiler"; }
+}</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>29. Request Mapping & Path Parameters</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Extracting variables and parameters from URL routes.</p><ul><li>`@PathVariable`, `@RequestParam`</li></ul><pre><code>@GetMapping("/users/{id}")
+public User getUser(@PathVariable Long id) { return service.find(id); }</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>30. Spring Data JPA & Repositories</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Simplifying data access layer development using repository interfaces.</p><ul><li>`JpaRepository&lt;T, ID&gt;` CRUD methods</li></ul><pre><code>public interface UserRepository extends JpaRepository&lt;User, Long&gt; {
+    List&lt;User&gt; findByEmail(String email);
+}</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>31. Custom Queries & `@Query` Annotation</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Executing JPQL or native SQL queries inside Spring repositories.</p><ul><li>`@Query` and `@Modifying`</li></ul><pre><code>@Query("SELECT u FROM User u WHERE u.status = :status")
+List&lt;User&gt; findActiveUsers(@Param("status") String status);</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>32. Spring Transaction Management (`@Transactional`)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Declarative transaction management across service layers.</p><ul><li>Propagation and isolation attributes</li></ul><pre><code>@Transactional(rollbackFor = Exception.class)
+public void transferFunds() { /* ... */ }</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>33. Exception Handling (`@ControllerAdvice`)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Global exception handling across REST controllers.</p><ul><li>`@ControllerAdvice`, `@ExceptionHandler`</li></ul><pre><code>@ControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;String&gt; handleNotFound(Exception ex) { ... }
+}</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>34. Spring Boot Validation (`@Valid`)</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Validating incoming DTO payload fields automatically.</p><ul><li>`@NotNull`, `@Size`, `@Email`, `@Valid`</li></ul><pre><code>public class UserDto {
+    @NotNull @Email private String email;
+}</code></pre></div></article>
+9
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>35. Spring Security Architecture</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Authentication and authorization framework protecting web endpoints.</p><ul><li>SecurityFilterChain configuration filters</li></ul><pre><code>@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    return http.csrf().disable().build();
+}</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>36. JWT (JSON Web Token) Authentication</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Stateless token-based authentication mechanism for REST APIs.</p><ul><li>Token generation, signing, and verification filters</li></ul><pre><code>String token = Jwts.builder().setSubject(username).signWith(SignatureAlgorithm.HS512, secret).compact();</code></pre></div></article>
+
+      <article class="notes-card"><div class="head" onclick="toggleCard(this)"><h2>37. Spring Boot Actuator & Monitoring</h2><div style="display:flex;gap:8px;align-items:center;"><span class="tag tag-spring">Spring</span><span class="toggle-icon">+</span></div></div><div class="body"><h3>Definition</h3><p>Production-ready telemetry endpoints for application health tracking.</p><ul><li>`/actuator/health`, `/actuator/metrics`</li></ul><pre><code>management.endpoints.web.exposure.include=health,metrics,env</code></pre></div></article>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  function toggleCard(element) {
+    const card = element.closest('.notes-card');
+    const icon = card.querySelector('.toggle-icon');
+    const isOpen = card.classList.toggle('open');
+    icon.textContent = isOpen ? 'âˆ’' : '+';
+  }
+
+  function filterCards() {
+    const query = document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('.notes-card').forEach(card => {
+      const text = card.textContent.toLowerCase();
+      card.style.display = text.includes(query) ? '' : 'none';
+    });
+  }
+</script>
+
+  <script src=\"../../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+

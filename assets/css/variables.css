@@ -1,0 +1,20 @@
+:root {
+  --bg-color: #F8F9FA;
+  --card-bg: #FFFFFF;
+  --text-main: #212121;
+  --text-muted: #666666;
+  --accent-blue: #1E88E5;
+  --accent-blue-dark: #1565C0;
+  --accent-green: #2E7D32;
+  --accent-purple: #7B1FA2;
+  --accent-red: #C62828;
+  --border-color: #E0E0E0;
+  --success: #2E7D32;
+  --danger: #C62828;
+  --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  --radius: 18px;
+  --transition: 0.28s ease;
+  --container: 1180px;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Fira Code', 'Consolas', monospace;
+}

@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verilog HDL & ECE VLSI | NS COMPILER</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background: #070B19; color: #fff; }
+    .course-shell { max-width: 1180px; margin: 0 auto; }
+    .course-hero { padding: 28px; margin-bottom: 22px; border: 1px solid rgba(212,175,55,.35); border-radius: 10px; background: linear-gradient(135deg, rgba(10,17,40,.98), rgba(17,29,74,.94)); }
+    .course-hero h1 { margin: 0 0 8px; color: #F3E5AB; }
+    .course-hero p { max-width: 800px; color: #94A3B8; line-height: 1.7; }
+    .course-meta { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+    .course-meta span { padding: 6px 10px; border: 1px solid rgba(212,175,55,.35); border-radius: 999px; color: #F3E5AB; font-size: .78rem; }
+    .course-tools { display: flex; gap: 12px; margin-bottom: 18px; }
+    .course-tools input { flex: 1; min-width: 0; padding: 12px; border: 1px solid rgba(212,175,55,.3); border-radius: 6px; background: #0A1128; color: #fff; }
+    .syllabus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .module { border: 1px solid rgba(212,175,55,.22); border-radius: 8px; background: rgba(17,29,74,.76); overflow: hidden; }
+    .module summary { cursor: pointer; padding: 16px; color: #F3E5AB; font-weight: 700; list-style: none; }
+    .module summary::-webkit-details-marker { display: none; }
+    .module summary::after { content: '+'; float: right; color: #D4AF37; font-size: 1.2rem; }
+    .module[open] summary::after { content: '-'; }
+    .module-body { padding: 0 16px 16px; color: #CBD5E1; line-height: 1.65; }
+    .module-body ul { margin: 8px 0 0; padding-left: 20px; }
+    .module-body li { margin-bottom: 5px; }
+    .module-body strong { color: #F3E5AB; }
+    .btn-link { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 6px; text-decoration: none; background: #D4AF37; color: #111; font-weight: 700; }
+    @media (max-width: 640px) { .course-tools { display: block; } .course-tools input { width: 100%; margin-bottom: 10px; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo"><h2>NS COMPILER</h2></div>
+      <ul>
+        <li><a href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a class="active" href="verilog-notes.html"><i class="fa-solid fa-microchip"></i> Verilog HDL</a></li>
+        <li><a href="courses.html"><i class="fa-solid fa-book-open"></i> My Courses</a></li>
+        <li><a href="compiler.html"><i class="fa-solid fa-terminal"></i> NS COMPILER</a></li>
+        <li><a href="profile.html"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+        <li><a href="../login.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+      </ul>
+    </aside>
+    <main class="content"><div class="course-shell">
+      <section class="course-hero">
+        <h1>Verilog HDL & ECE VLSI</h1>
+        <p>A complete path from HDL fundamentals to synthesizable RTL, digital design, verification, timing, FPGA/ASIC flow, and advanced VLSI implementation.</p>
+        <div class="course-meta"><span>ECE / VLSI</span><span>Beginner to Advanced</span><span>RTL + Verification</span><span>IEEE Verilog / SystemVerilog</span></div>
+        <div style="margin-top:18px;"><a class="btn-link" href="dashboard.html"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a></div>
+      </section>
+      <div class="course-tools"><input id="moduleSearch" placeholder="Search modules, syntax, RTL, FSM, FIFO..."><span style="align-self:center;color:#94A3B8;">14 complete modules</span></div>
+      <section class="syllabus-grid" id="syllabusGrid">
+        <details class="module" open><summary>1. HDL Foundations & Design Flow</summary><div class="module-body"><ul><li>HDL vs software: parallel hardware execution and sequential procedural code.</li><li>Abstraction levels: transistor, gate, dataflow, behavioral, RTL, and system.</li><li>Simulation, logic synthesis, implementation, ASIC flow, FPGA flow, constraints, and reports.</li><li>Verilog-95, Verilog-2001, Verilog-2005, and SystemVerilog/IEEE 1800 overview.</li></ul></div></details>
+        <details class="module"><summary>2. Lexical Rules, Directives & Syntax</summary><div class="module-body"><ul><li>Whitespace, comments, case-sensitive keywords, escaped identifiers, and naming rules.</li><li>Compiler directives: <strong>`define</strong>, <strong>`include</strong>, <strong>`timescale</strong>, conditional compilation, <strong>`default_nettype</strong>.</li><li>Modules, statements, semicolons, comments, macros, and compilation units.</li></ul></div></details>
+        <details class="module"><summary>3. Values, Types & Literals</summary><div class="module-body"><ul><li>Four-state logic: 0, 1, X unknown, and Z high impedance.</li><li>Sized/unsized, signed/unsigned, binary, octal, decimal, hexadecimal, real, time, and scientific literals.</li><li>Net types: wire, tri, wand, wor, supply0, supply1, tri0, tri1, and trireg.</li><li>Variables: reg, integer, time, real, realtime; scalars, vectors, signed values, memories, and arrays.</li></ul></div></details>
+        <details class="module"><summary>4. Bit Selection & Module Architecture</summary><div class="module-body"><ul><li>Bit-select, part-select, indexed part-select <strong>+: / -:</strong>, packed vectors, and unpacked arrays.</li><li>ANSI and non-ANSI ports: input, output, inout, wire, and reg.</li><li>Top-level and submodules, named/positional instantiation, parameterized modules, hierarchy, paths, unconnected ports, and tri-state defaults.</li></ul></div></details>
+        <details class="module"><summary>5. Operators & Expressions</summary><div class="module-body"><ul><li>Arithmetic, power, bitwise, reduction, logical, relational, equality, case equality, and shift operators.</li><li>Concatenation, replication, ternary conditional, signed arithmetic, sizing, precedence, and X/Z propagation.</li><li>Common RTL expression patterns for masks, flags, counters, decoders, and datapaths.</li></ul></div></details>
+        <details class="module"><summary>6. Structural & Gate-Level Modeling</summary><div class="module-body"><ul><li>and, nand, or, nor, xor, xnor, buf, not, tri-state buffer, and notification primitives.</li><li>MOS and switch primitives: nmos, pmos, cmos, tran, tranif, and resistive variants.</li><li>Gate arrays, structural hierarchy, delays, and user-defined primitives for combinational/sequential logic.</li></ul></div></details>
+        <details class="module"><summary>7. Dataflow & Continuous Assignment</summary><div class="module-body"><ul><li>Continuous <strong>assign</strong>, implicit continuous assignments, drivers, resolution, and wire behavior.</li><li>Rise, fall, turn-off, inertial, and transport delay modeling.</li><li>Dataflow RTL for adders, muxes, comparators, decoders, encoders, and tri-state buses.</li></ul></div></details>
+        <details class="module"><summary>8. Behavioral Modeling & Procedural Blocks</summary><div class="module-body"><ul><li><strong>initial</strong> and <strong>always</strong> blocks, event controls, level/edge sensitivity, <strong>@(*)</strong>, named events.</li><li>Blocking versus non-blocking assignments, race conditions, combinational and sequential coding rules.</li><li>if/else, case/casez/casex, default, full/parallel case concerns, begin/end, fork/join, named blocks, and disable.</li><li>for, while, repeat, forever, functions, tasks, automatic storage, arguments, and return values.</li></ul></div></details>
+        <details class="module"><summary>9. Parameters, Generate & Reusable RTL</summary><div class="module-body"><ul><li>parameter, localparam, defparam, inline parameter overrides, and constant expressions.</li><li>generate blocks, genvar, loop-generate, if-generate, case-generate, wrappers, and reusable IP.</li><li>Parameterized muxes, registers, memories, counters, and bus-width-safe design.</li></ul></div></details>
+        <details class="module"><summary>10. Core Digital Design Building Blocks</summary><div class="module-body"><ul><li>Adders, subtractors, comparators, ALUs, multiplexers, demultiplexers, encoders, decoders, priority logic, and tri-state buses.</li><li>Latches, D/JK/T/SR flip-flops, registers, shift registers, SISO/SIPO/PISO/PIPO, counters, timers, dividers, ring/Johnson counters, and LFSRs.</li><li>Clock enable, synchronous/asynchronous reset, pulse generation, debounce, and safe reset release.</li></ul></div></details>
+        <details class="module"><summary>11. FSM, Memory & Clock-Domain Design</summary><div class="module-body"><ul><li>FSM architecture, state encoding, next-state/output logic, Mealy/Moore machines, one-hot/binary/Gray encoding, safe defaults, and unreachable states.</li><li>ROM, RAM, register files, single/dual-port memory, initialization, <strong>$readmemh</strong>, and inference rules.</li><li>Clock-domain crossing, metastability, two-flop synchronizers, pulse/toggle synchronizers, async FIFO, Gray pointers, and multi-clock reset.</li></ul></div></details>
+        <details class="module"><summary>12. Testbenches & Verification</summary><div class="module-body"><ul><li>DUT wrappers, stimulus, clock/reset generators, tasks, functions, self-checking tests, scoreboards, assertions, and expected-versus-actual checks.</li><li><strong>$display</strong>, <strong>$monitor</strong>, <strong>$strobe</strong>, <strong>$write</strong>, <strong>$finish</strong>, <strong>$stop</strong>, random/urandom, file I/O, and memory loading.</li><li>VCD dumping: <strong>$dumpfile</strong>, <strong>$dumpvars</strong>, dump controls, waveform inspection, regression strategy, and coverage thinking.</li></ul></div></details>
+        <details class="module"><summary>13. Timing, Specify & Simulation Control</summary><div class="module-body"><ul><li><strong>`timescale</strong>, delays, event scheduling, delta cycles, races, setup/hold, recovery/removal, width, period, skew, and path timing.</li><li>specify blocks, specparam, path declarations, timing checks, timing violations, and simulation-only constructs.</li><li>Compile/elaborate/run flow, waveform debugging, unknown-state diagnosis, and simulator warnings.</li></ul></div></details>
+        <details class="module"><summary>14. Synthesis, Coding Guidelines & Projects</summary><div class="module-body"><ul><li>Synthesizable versus non-synthesizable constructs, inferred hardware, latches, combinational completeness, reset strategy, clock discipline, and CDC safety.</li><li>RTL lint, synthesis warnings, resource/timing reports, FPGA constraints, ASIC handoff, DFT/testability, and review checklists.</li><li>Projects: ALU, UART, traffic controller, elevator FSM, synchronous RAM, async FIFO, APB-style peripheral, pipelined datapath, and self-checking verification suite.</li></ul></div></details>
+      </section>
+    </div></main>
+  </div>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentUser = requireAuth(['STUDENT', 'ADMIN']);
+      if (!currentUser) return;
+      const search = document.getElementById('moduleSearch');
+      const modules = [...document.querySelectorAll('.module')];
+      search.addEventListener('input', () => {
+        const query = search.value.toLowerCase().trim();
+        modules.forEach(module => { module.hidden = query && !module.textContent.toLowerCase().includes(query); });
+      });
+    });
+  </script>
+  <script src=\"../../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="../chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+
+

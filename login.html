@@ -1,0 +1,852 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | NS COMPILER</title>
+
+  <!-- Global Project Stylesheets -->
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* --- EXACT THEME INTEGRATION VIA CSS VARIABLES --- */
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(30, 136, 229, 0.16), transparent 36%),
+        var(--bg-color, #F8F9FA);
+      color: var(--text-main, #212121);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans, 'Inter', system-ui, sans-serif);
+      padding: 30px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+      /* NS COMPILER gold and navy login theme */
+      body {
+        background: radial-gradient(circle at 12% 8%, rgba(212,175,55,.16), transparent 30%), linear-gradient(145deg, #050814, #0A1128 58%, #111D4A);
+        color: #FFFFFF;
+      }
+      .bg-canvas { opacity: .35; }
+      .brand-header h1 { color: #F3E5AB; text-shadow: 0 0 22px rgba(212,175,55,.28); }
+      .brand-header p { color: #94A3B8; }
+      .logo-wrapper { background: linear-gradient(135deg, rgba(212,175,55,.25), rgba(17,29,74,.22)); box-shadow: 0 0 0 14px rgba(212,175,55,.06), 0 0 35px rgba(212,175,55,.16); }
+      .logo-wrapper::before { background: conic-gradient(from 0deg, transparent, rgba(212,175,55,.95), rgba(243,229,171,.18), transparent); }
+      .logo-wrapper::after { border-color: rgba(212,175,55,.14); }
+      .brand-header img { border-color: #D4AF37; box-shadow: 0 10px 30px rgba(212,175,55,.28); }
+      .logo-wrapper:hover img { box-shadow: 0 15px 40px rgba(212,175,55,.5); }
+      .role-switcher-nav { background: rgba(10,17,40,.92); border-color: rgba(212,175,55,.32); box-shadow: 0 12px 28px rgba(0,0,0,.28); }
+      .switch-pill { color: #94A3B8; }
+      .switch-pill:hover { color: #F3E5AB; background: rgba(212,175,55,.1); }
+      .switch-pill.active[data-target="student"], .switch-pill.active[data-target="employee"], .switch-pill.active[data-target="manager"], .switch-pill.active[data-target="admin"] { background: #D4AF37 !important; color: #070B19 !important; box-shadow: 0 5px 18px rgba(212,175,55,.3) !important; }
+      .center-card { background: rgba(10,17,40,.95); border: 1px solid rgba(212,175,55,.28); box-shadow: 0 20px 50px rgba(0,0,0,.34); }
+      .center-card::after { background: #D4AF37 !important; }
+      .card-title { color: #F3E5AB; }
+      .card-subtitle, .auth-footer { color: #94A3B8; }
+      .form-group label { color: #F3E5AB; }
+      .input-wrapper { background: rgba(255,255,255,.04); border-color: rgba(212,175,55,.22); }
+      .input-wrapper:focus-within { border-color: #D4AF37; box-shadow: 0 0 0 3px rgba(212,175,55,.12); }
+      .input-wrapper input { color: #FFFFFF; }
+      .input-wrapper input::placeholder { color: #64748B; }
+      .input-wrapper i { color: #D4AF37; }
+      .submit-btn, .btn-student, .btn-employee, .btn-manager, .btn-admin { background: #D4AF37; color: #070B19; box-shadow: 0 8px 20px rgba(212,175,55,.2); }
+      .submit-btn:hover { background: #F3E5AB; color: #070B19; box-shadow: 0 12px 26px rgba(212,175,55,.35); }
+      .badge-pill { border-color: rgba(212,175,55,.35); background: rgba(212,175,55,.12); color: #F3E5AB; }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
+    /* BRAND LOGO & HEADER STYLING */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 28px;
+      z-index: 2;
+      animation: fadeInDown 0.8s ease;
+    }
+
+    .logo-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(30, 136, 229, 0.18), rgba(30, 136, 229, 0.04));
+      box-shadow: 0 0 0 14px rgba(30, 136, 229, 0.07);
+    }
+
+    .logo-wrapper::before,
+    .logo-wrapper::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px solid rgba(30, 136, 229, 0.16);
+      animation: pulseRing 4s ease-out infinite;
+    }
+
+    .logo-wrapper::before {
+      inset: -14px;
+      background: conic-gradient(from 0deg, transparent, rgba(30, 136, 229, 0.95), rgba(30, 136, 229, 0.18), transparent);
+      border: none;
+      animation: spinRing 8s linear infinite;
+      filter: blur(0.4px);
+      z-index: -1;
+    }
+
+    .logo-wrapper::after {
+      inset: -24px;
+      border-color: rgba(30, 136, 229, 0.08);
+      animation-delay: -2s;
+    }
+
+    .logo-wrapper.is-focused::before {
+      filter: saturate(1.25) brightness(1.15);
+    }
+
+    .brand-header img {
+      width: 110px;  /* Enlarged Logo Size */
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--card-bg, #FFFFFF);
+      box-shadow: 0 10px 30px rgba(30, 136, 229, 0.25);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+    }
+
+    .logo-wrapper:hover img {
+      transform: scale(1.08) rotate(3deg);
+      box-shadow: 0 15px 40px rgba(30, 136, 229, 0.4);
+    }
+
+    .brand-header h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--text-main, #212121);
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .brand-header p {
+      color: var(--text-muted, #666666);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    /* ROLE SWITCHER NAVIGATION BAR */
+    .role-switcher-nav {
+      display: flex;
+      gap: 8px;
+      background: var(--card-bg, #FFFFFF);
+      padding: 8px;
+      border-radius: 35px;
+      border: 1px solid var(--border-color, #E0E0E0);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      margin-bottom: 28px;
+      z-index: 2;
+      animation: fadeInUp 0.8s ease;
+    }
+
+    .switch-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted, #666666);
+      padding: 12px 22px;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .switch-pill:hover {
+      color: var(--accent-blue, #1E88E5);
+      background: rgba(30, 136, 229, 0.06);
+    }
+
+    /* Active Pill Themes */
+    .switch-pill.active[data-target="student"] { background: var(--accent-blue, #1E88E5); color: #FFF; box-shadow: 0 4px 16px rgba(30, 136, 229, 0.35); }
+    .switch-pill.active[data-target="employee"] { background: #2E7D32; color: #FFF; box-shadow: 0 4px 16px rgba(46, 125, 50, 0.35); }
+    .switch-pill.active[data-target="manager"] { background: #8E24AA; color: #FFF; box-shadow: 0 4px 16px rgba(142, 36, 170, 0.35); }
+    .switch-pill.active[data-target="admin"] { background: #D32F2F; color: #FFF; box-shadow: 0 4px 16px rgba(211, 47, 47, 0.35); }
+
+    /* --- CENTER CARD SCENE CONTAINER --- */
+    .card-scene {
+      width: 100%;
+      max-width: 480px;
+      perspective: 1400px;
+      z-index: 2;
+      position: relative;
+      min-height: 520px;
+    }
+
+    /* CENTER CARD DISPLAY */
+    .center-card {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 40px 36px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border-color, #E0E0E0);
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease, visibility 0.45s ease;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: perspective(1400px) rotateY(90deg) scale(0.94);
+    }
+
+    .center-card.active-card {
+      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: perspective(1400px) rotateY(0deg) scale(1);
+    }
+
+    .center-card.is-entering {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: perspective(1400px) rotateY(-90deg) scale(0.94);
+    }
+
+    .center-card.is-exiting {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: perspective(1400px) rotateY(90deg) scale(0.94);
+    }
+
+    /* Accent Bar at top of card */
+    .center-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      border-radius: 24px 24px 0 0;
+    }
+    .center-card[data-role="student"]::after { background: var(--accent-blue, #1E88E5); }
+    .center-card[data-role="employee"]::after { background: #2E7D32; }
+    .center-card[data-role="manager"]::after { background: #8E24AA; }
+    .center-card[data-role="admin"]::after { background: #D32F2F; }
+
+    /* Card Elements */
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .badge-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-student { background: #E3F2FD; color: #1565C0; }
+    .badge-employee { background: #E8F5E9; color: #2E7D32; }
+    .badge-manager { background: #F3E5F5; color: #7B1FA2; }
+    .badge-admin { background: #FFEBEE; color: #C62828; }
+
+    .card-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-main, #212121);
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted, #666666);
+      margin-bottom: 26px;
+    }
+
+    /* Form Inputs */
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main, #212121);
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted, #888888);
+      font-size: 1rem;
+      transition: color 0.25s ease;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      border: 1px solid var(--border-color, #E0E0E0);
+      border-radius: 12px;
+      font-size: 0.98rem;
+      background: #FAFAFA;
+      color: var(--text-main, #212121);
+      transition: all 0.25s ease;
+    }
+
+    .input-wrapper input:focus {
+      outline: none;
+      border-color: var(--accent-blue, #1E88E5);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.12);
+    }
+
+    .input-wrapper input:focus + i {
+      color: var(--accent-blue, #1E88E5);
+    }
+
+    /* Buttons */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-120%);
+      background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.36) 45%, transparent 80%);
+      transition: transform 0.85s ease;
+    }
+
+    .submit-btn:hover::before,
+    .submit-btn.is-loading::before {
+      transform: translateX(120%);
+    }
+
+    .submit-btn.is-loading {
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spinBtn 0.9s linear infinite;
+    }
+
+    .btn-student { background: var(--accent-blue, #1E88E5); }
+    .btn-student:hover { background: #1565C0; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 136, 229, 0.3); }
+
+    .btn-employee { background: #2E7D32; }
+    .btn-employee:hover { background: #1B5E20; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46, 125, 50, 0.3); }
+
+    .btn-manager { background: #8E24AA; }
+    .btn-manager:hover { background: #6A1B9A; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(142, 36, 170, 0.3); }
+
+    .btn-admin { background: #D32F2F; }
+    .btn-admin:hover { background: #C62828; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(211, 47, 47, 0.3); }
+
+    .auth-footer {
+      margin-top: 14px;
+      text-align: right;
+    }
+
+    .auth-footer a {
+      color: var(--accent-blue, #1E88E5);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .status-msg {
+      margin-top: 16px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      text-align: center;
+      display: none;
+    }
+    .status-msg.info { background: #E3F2FD; color: #0D47A1; display: block; }
+    .status-msg.success { background: #E8F5E9; color: #1B5E20; display: block; }
+    .status-msg.error { background: #FFEBEE; color: #B71C1C; display: block; }
+
+    /* Animations */
+    @keyframes flipCardIn {
+      0% { opacity: 0; transform: rotateY(-60deg) scale(0.9); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    @keyframes floatShape {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-40px); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.96); opacity: 0.8; }
+      50% { transform: scale(1.04); opacity: 0.45; }
+      100% { transform: scale(1.08); opacity: 0; }
+    }
+
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinBtn {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas" class="bg-canvas"></canvas>
+
+  <!-- Header Section with Enlarged Logo -->
+  <div class="brand-header">
+    <div class="logo-wrapper">
+      <img src="https://www.image2url.com/r2/default/images/1785085005031-ac33c573-b6b3-436a-8e2e-eb0470773f37.jpeg" alt="NS Logo">
+    </div>
+    <h1>NS COMPILER</h1>
+    <p>Enterprise Learning & Management System</p>
+  </div>
+
+  <!-- Role Switcher Nav Pills -->
+  <div class="role-switcher-nav">
+    <button class="switch-pill active" data-target="student" onclick="switchRole('student')">
+      <i class="fa-solid fa-graduation-cap"></i> Student
+    </button>
+    <button class="switch-pill" data-target="employee" onclick="switchRole('employee')">
+      <i class="fa-solid fa-user-gear"></i> Employee
+    </button>
+    <button class="switch-pill" data-target="manager" onclick="switchRole('manager')">
+      <i class="fa-solid fa-user-tie"></i> Manager
+    </button>
+    <button class="switch-pill" data-target="admin" onclick="switchRole('admin')">
+      <i class="fa-solid fa-shield-halved"></i> Admin
+    </button>
+  </div>
+
+  <!-- Center Card Scene -->
+  <div class="card-scene">
+
+    <!-- 1. STUDENT CENTER CARD -->
+    <div class="center-card active-card" id="card-student" data-role="student">
+      <div class="card-head">
+        <span class="badge-pill badge-student"><i class="fa-solid fa-book-open"></i> Student Portal</span>
+        <i class="fa-solid fa-graduation-cap" style="font-size: 1.5rem; color: #1E88E5;"></i>
+      </div>
+      <h2 class="card-title">Welcome Back</h2>
+      <p class="card-subtitle">Access learning roadmaps, NS compiler, and practice tasks.</p>
+
+      <form onsubmit="handleLogin(event, 'STUDENT')">
+        <div class="form-group">
+          <label>Student User ID</label>
+          <div class="input-wrapper">
+            <input type="text" class="user-id" placeholder="Enter Student ID" required>
+            <i class="fa-solid fa-user"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <input type="password" class="user-pwd" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+            <i class="fa-solid fa-lock"></i>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn btn-student">Login to Learn</button>
+        <p class="auth-footer"><a href="forgot-password.html">Forgot password?</a></p>
+        <div class="status-msg"></div>
+      </form>
+    </div>
+
+    <!-- 2. EMPLOYEE CENTER CARD -->
+    <div class="center-card" id="card-employee" data-role="employee">
+      <div class="card-head">
+        <span class="badge-pill badge-employee"><i class="fa-solid fa-laptop-code"></i> Core Employee</span>
+        <i class="fa-solid fa-user-gear" style="font-size: 1.5rem; color: #2E7D32;"></i>
+      </div>
+      <h2 class="card-title">Employee Portal</h2>
+      <p class="card-subtitle">Manage assigned tasks, learning notes, and challenge code.</p>
+
+      <form onsubmit="handleLogin(event, 'EMPLOYEE')">
+        <div class="form-group">
+          <label>Employee User ID</label>
+          <div class="input-wrapper">
+            <input type="text" class="user-id" placeholder="e.g. NS-2601, NS-2609" required>
+            <i class="fa-solid fa-id-badge"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <input type="password" class="user-pwd" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+            <i class="fa-solid fa-lock"></i>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn btn-employee">Access Workspace</button>
+        <p class="auth-footer"><a href="forgot-password.html">Forgot password?</a></p>
+        <div class="status-msg"></div>
+      </form>
+    </div>
+
+    <!-- 3. MANAGER CENTER CARD -->
+    <div class="center-card" id="card-manager" data-role="manager">
+      <div class="card-head">
+        <span class="badge-pill badge-manager"><i class="fa-solid fa-users-gear"></i> Management</span>
+        <i class="fa-solid fa-user-tie" style="font-size: 1.5rem; color: #8E24AA;"></i>
+      </div>
+      <h2 class="card-title">Manager Hub</h2>
+      <p class="card-subtitle">Delegate tasks to employees, approve work, and publish courses.</p>
+
+      <form onsubmit="handleLogin(event, 'MANAGER')">
+        <div class="form-group">
+          <label>Manager User ID</label>
+          <div class="input-wrapper">
+            <input type="text" class="user-id" placeholder="e.g. NS-2604, NS-2607" required>
+            <i class="fa-solid fa-id-badge"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <input type="password" class="user-pwd" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+            <i class="fa-solid fa-lock"></i>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn btn-manager">Login Manager Portal</button>
+        <p class="auth-footer"><a href="forgot-password.html">Forgot password?</a></p>
+        <div class="status-msg"></div>
+      </form>
+    </div>
+
+    <!-- 4. ADMIN CENTER CARD -->
+    <div class="center-card" id="card-admin" data-role="admin">
+      <div class="card-head">
+        <span class="badge-pill badge-admin"><i class="fa-solid fa-shield-halved"></i> Control Panel</span>
+        <i class="fa-solid fa-sliders" style="font-size: 1.5rem; color: #D32F2F;"></i>
+      </div>
+      <h2 class="card-title">Admin Console</h2>
+      <p class="card-subtitle">Control platform parameters, seed core users, and system analytics.</p>
+
+      <form onsubmit="handleLogin(event, 'ADMIN')">
+        <div class="form-group">
+          <label>Admin User ID</label>
+          <div class="input-wrapper">
+            <input type="text" class="user-id" placeholder="e.g. NS-2603" required>
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <input type="password" class="user-pwd" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+            <i class="fa-solid fa-lock"></i>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn btn-admin">Open System Console</button>
+        <p class="auth-footer"><a href="forgot-password.html">Forgot password?</a></p>
+        <div class="status-msg"></div>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+
+  <script>
+    const cardScene = document.querySelector('.card-scene');
+    const rolePills = document.querySelectorAll('.switch-pill');
+
+    function switchRole(role) {
+      const currentActive = document.querySelector('.center-card.active-card');
+      const targetCard = document.getElementById(`card-${role}`);
+
+      if (!targetCard) return;
+
+      rolePills.forEach(pill => {
+        pill.classList.toggle('active', pill.getAttribute('data-target') === role);
+      });
+
+      document.querySelectorAll('.center-card').forEach(card => {
+        card.classList.remove('active-card', 'is-entering', 'is-exiting');
+      });
+
+      if (currentActive && currentActive !== targetCard) {
+        targetCard.classList.add('is-entering');
+        window.setTimeout(() => {
+          targetCard.classList.remove('is-entering');
+          targetCard.classList.add('active-card');
+        }, 40);
+      } else {
+        targetCard.classList.add('active-card');
+      }
+    }
+
+    function resetCardTilt() {
+      const activeCard = document.querySelector('.center-card.active-card');
+      if (activeCard) {
+        activeCard.style.transform = 'perspective(1400px) rotateY(0deg) rotateX(0deg) translateY(0px)';
+      }
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      const activeCard = document.querySelector('.center-card.active-card');
+      if (!activeCard || window.matchMedia('(pointer: coarse)').matches) return;
+
+      const rect = activeCard.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotateY = px * 10;
+      const rotateX = -(py * 10);
+
+      activeCard.style.transform = `perspective(1400px) rotateY(${rotateY}deg) rotateX(${rotateX}deg) translateY(-4px)`;
+    });
+
+    document.addEventListener('mouseleave', resetCardTilt);
+
+    function attachMagneticMotion() {
+      const elements = document.querySelectorAll('.switch-pill, .submit-btn, .input-wrapper input');
+      elements.forEach((element) => {
+        element.addEventListener('mousemove', (event) => {
+          if (window.matchMedia('(pointer: coarse)').matches) return;
+          const rect = element.getBoundingClientRect();
+          const px = (event.clientX - rect.left) / rect.width - 0.5;
+          const py = (event.clientY - rect.top) / rect.height - 0.5;
+          element.style.transform = `translate(${px * 4}px, ${py * 4}px)`;
+        });
+
+        element.addEventListener('mouseleave', () => {
+          element.style.transform = '';
+        });
+      });
+    }
+
+    function initParticleBackground() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas) return;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(pointer: coarse)').matches) {
+        canvas.style.display = 'none';
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      const particles = [];
+      const pointer = { x: null, y: null, active: false };
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * window.devicePixelRatio;
+        canvas.height = height * window.devicePixelRatio;
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+        createParticles();
+      }
+
+      function createParticles() {
+        const count = width < 768 ? 26 : 54;
+        particles.length = 0;
+        for (let i = 0; i < count; i += 1) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            radius: Math.random() * 2.2 + 0.8
+          });
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i += 1) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              const push = (120 - dist) / 120;
+              p.x += (dx / dist) * push * 8;
+              p.y += (dy / dist) * push * 8;
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(30, 136, 229, 0.75)';
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j += 1) {
+            const q = particles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 110) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(30, 136, 229, ${0.12 * (1 - dist / 110)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('pointermove', (event) => {
+        pointer.active = true;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+      });
+
+      window.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+
+      resizeCanvas();
+      render();
+    }
+
+    // BACKEND AUTHENTICATION HANDLER
+    async function handleLogin(event, contextRole) {
+      event.preventDefault();
+
+      const form = event.target;
+      const userId = form.querySelector('.user-id').value.trim();
+      const password = form.querySelector('.user-pwd').value;
+      const statusMsg = form.querySelector('.status-msg');
+      const submitBtn = form.querySelector('.submit-btn');
+      const originalMarkup = submitBtn.innerHTML;
+
+      showStatus(statusMsg, 'Authenticating...', 'info');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('is-loading');
+      submitBtn.innerHTML = '<span class="spinner"></span><span>Authenticating...</span>';
+
+      try {
+        const user = await authenticateUser(userId, password, contextRole);
+        const role = (user?.role || contextRole || '').toUpperCase();
+        showStatus(statusMsg, 'Access Granted! Redirecting...', 'success');
+        setTimeout(() => routeUser(role, user), 800);
+      } catch (err) {
+        console.error('Login Error:', err);
+        showStatus(statusMsg, err?.message || 'Unable to sign in. Please check your credentials and try again.', 'error');
+      } finally {
+        submitBtn.classList.remove('is-loading');
+        submitBtn.innerHTML = originalMarkup;
+        submitBtn.disabled = false;
+      }
+    }
+
+    function routeUser(role, user = null) {
+      const formatted = (role || '').toUpperCase();
+      const resolvedUser = user || { role: formatted };
+      const targetDashboard = window.getDashboardPathForUser ? window.getDashboardPathForUser(resolvedUser) : 'student/dashboard.html';
+      window.location.href = targetDashboard;
+    }
+
+    function showStatus(elem, text, type) {
+      elem.textContent = text;
+      elem.className = `status-msg ${type}`;
+    }
+
+    document.querySelectorAll('.form-group input').forEach(input => {
+      input.addEventListener('focus', () => {
+        document.querySelector('.logo-wrapper')?.classList.add('is-focused');
+      });
+      input.addEventListener('blur', () => {
+        document.querySelector('.logo-wrapper')?.classList.remove('is-focused');
+      });
+    });
+
+    attachMagneticMotion();
+    initParticleBackground();
+  </script>
+  <script src=\"../../../../../../chatbot/chatbot-loader.js\"></script>
+  <script src="chatbot/chatbot-loader.js"></script>
+</body>
+</html>
+
+
